@@ -1,4 +1,4 @@
-import 'jasmine';
+import { beforeEach, describe, expect, it } from 'vitest';
 // eslint-disable-next-line max-len
 import { OasEndpointComponentConverter } from '../../../src/oas/oas-endpoint-component-converter';
 import { IntegerValidator, EmailValidator, ObjectValSan } from 'valsan';
@@ -32,9 +32,6 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -69,9 +66,6 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -95,9 +89,6 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -137,9 +128,6 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -175,9 +163,6 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}

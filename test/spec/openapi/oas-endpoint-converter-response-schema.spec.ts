@@ -1,4 +1,4 @@
-import 'jasmine';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { OasEndpointConverter } from '../../../src/oas/oas-endpoint-converter';
 import { IntegerValidator, EmailValidator, ObjectValSan } from 'valsan';
 import { GetEndpoint } from '../../../src/router/endpoints/get-endpoint';
@@ -35,9 +35,6 @@ describe('OasEndpointConverter - Response Schemas', () => {
 					response: ApiResponse,
 					next: ApiNextFunction
 				) {
-					request;
-					response;
-					next;
 					return {};
 				}
 			}
@@ -57,32 +54,26 @@ describe('OasEndpointConverter - Response Schemas', () => {
 		}
 	);
 
-	it(
-		'uses generic description when no response ' + 'sanitizer defined',
-		() => {
-			class TestEndpoint extends GetEndpoint {
-				async handle(
-					request: ApiRequest,
-					response: ApiResponse,
-					next: ApiNextFunction
-				) {
-					request;
-					response;
-					next;
-					return {};
-				}
+	it('uses generic description when no response ' + 'sanitizer defined', () => {
+		class TestEndpoint extends GetEndpoint {
+			async handle(
+				request: ApiRequest,
+				response: ApiResponse,
+				next: ApiNextFunction
+			) {
+				return {};
 			}
-
-			const endpoint = new TestEndpoint();
-			endpoint.name = 'TestEndpoint';
-
-			const path = converter.getOpenApiPath(endpoint);
-			const resp = path.get?.responses['200'] as ResponseObject;
-
-			expect(resp.description).toBe('Success');
-			expect(resp.content).toBeUndefined();
 		}
-	);
+
+		const endpoint = new TestEndpoint();
+		endpoint.name = 'TestEndpoint';
+
+		const path = converter.getOpenApiPath(endpoint);
+		const resp = path.get?.responses['200'] as ResponseObject;
+
+		expect(resp.description).toBe('Success');
+		expect(resp.content).toBeUndefined();
+	});
 
 	it('respects custom status codes with response ' + 'schemas', () => {
 		class TestEndpoint extends PostEndpoint {
@@ -101,9 +92,6 @@ describe('OasEndpointConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -117,9 +105,8 @@ describe('OasEndpointConverter - Response Schemas', () => {
 		// PostEndpoint defaults to 201
 		expect(responses?.['201']).toBeDefined();
 		expect(
-			(responses?.['201'] as ResponseObject)?.content?.[
-				'application/json'
-			]?.schema?.$ref
+			(responses?.['201'] as ResponseObject)?.content?.['application/json']
+				?.schema?.$ref
 		).toBe('#/components/schemas/TestEndpointResponse');
 	});
 
@@ -140,9 +127,6 @@ describe('OasEndpointConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -172,9 +156,6 @@ describe('OasEndpointConverter - Response Schemas', () => {
 					response: ApiResponse,
 					next: ApiNextFunction
 				) {
-					request;
-					response;
-					next;
 					return {};
 				}
 			}
@@ -207,9 +188,6 @@ describe('OasEndpointConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}
@@ -242,9 +220,6 @@ describe('OasEndpointConverter - Response Schemas', () => {
 				response: ApiResponse,
 				next: ApiNextFunction
 			) {
-				request;
-				response;
-				next;
 				return {};
 			}
 		}

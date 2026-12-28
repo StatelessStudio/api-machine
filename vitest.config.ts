@@ -17,6 +17,8 @@ export default defineConfig({
 
 		// Global test APIs (describe, it, expect, etc.)
 		globals: false,
+		// Integration suites share fixed ports and in-process middleware state.
+		fileParallelism: false,
 
 		// Include test files matching these patterns
 		include: [

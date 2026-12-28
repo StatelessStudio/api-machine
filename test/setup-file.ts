@@ -1,9 +1,10 @@
 import { afterAll, beforeAll } from 'vitest';
+import { server } from './test-server';
 
 beforeAll(async () => {
-	// File setup
+	await server.start();
 });
 
 afterAll(async () => {
-	// File teardown
+	await server.stop();
 });

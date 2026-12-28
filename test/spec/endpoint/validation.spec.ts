@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { env } from '../../env';
 import { ValidationError } from 'valsan';
 import { ErrorResponse } from '../../../src';
@@ -30,23 +30,21 @@ describe('Validation', function () {
 		expect(typeof data.query['offset']).toBe('number');
 		expect(data.query['orderDirection']).toBe('DESC');
 		expect(data.repeatedQuery).toEqual(sanitizedListQuery);
-		expect(data.sameQuery).toBeTrue();
+		expect(data.sameQuery).toBe(true);
 	});
 
-	it('should not restore query properties removed by a sanitizer',
-		async function () {
-			const response = await fetch(
-				baseUrl + '/list-query?' + listQuery + '&discarded=raw'
-			);
+	it('should not restore query properties removed by a sanitizer', async function () {
+		const response = await fetch(
+			baseUrl + '/list-query?' + listQuery + '&discarded=raw'
+		);
 
-			expect(response.status).toBe(200);
-			const data = (await response.json()) as ListQueryResponse;
-			expect(data.query).toEqual(sanitizedListQuery);
-			expect(data.repeatedQuery).toEqual(sanitizedListQuery);
-			expect(data.query['discarded']).toBeUndefined();
-			expect(data.repeatedQuery['discarded']).toBeUndefined();
-		}
-	);
+		expect(response.status).toBe(200);
+		const data = (await response.json()) as ListQueryResponse;
+		expect(data.query).toEqual(sanitizedListQuery);
+		expect(data.repeatedQuery).toEqual(sanitizedListQuery);
+		expect(data.query['discarded']).toBeUndefined();
+		expect(data.repeatedQuery['discarded']).toBeUndefined();
+	});
 
 	for (const invalid of [
 		'limit=1001&offset=1&orderBy=id&orderDirection=desc',
@@ -151,9 +149,7 @@ describe('Validation', function () {
 
 		expect(details[0].field).toBe('name');
 		expect(details[0].code).toBe('string_min_len');
-		expect(details[0].message).toBe(
-			'Input must be at least 1 character(s)'
-		);
+		expect(details[0].message).toBe('Input must be at least 1 character(s)');
 		expect(details[0].context).toEqual({ minLength: 1 });
 
 		expect(details[1].field).toBe('email');
@@ -227,13 +223,10 @@ describe('Validation', function () {
 	});
 
 	it('should reject invalid query params', async function () {
-		const response = await fetch(
-			baseUrl + '/query-params?age=not-a-number',
-			{
-				method: 'GET',
-				headers: { 'Content-Type': 'application/json' },
-			}
-		);
+		const response = await fetch(baseUrl + '/query-params?age=not-a-number', {
+			method: 'GET',
+			headers: { 'Content-Type': 'application/json' },
+		});
 
 		expect(response.status).toBe(422);
 
@@ -242,7 +235,7 @@ describe('Validation', function () {
 		expect(data.options.details).toBeDefined();
 
 		const details = data.options.details as ValidationError[];
-		expect(details.some((d) => d.field === 'search')).toBeTrue();
+		expect(details.some((d) => d.field === 'search')).toBe(true);
 	});
 
 	it('should reject invalid router params', async function () {
@@ -259,7 +252,7 @@ describe('Validation', function () {
 		expect(data.options.details).toBeDefined();
 
 		const details = data.options.details as ValidationError[];
-		expect(details.some((d) => d.field === 'itemId')).toBeTrue();
+		expect(details.some((d) => d.field === 'itemId')).toBe(true);
 	});
 
 	it('should reject invalid headers', async function () {
@@ -275,7 +268,7 @@ describe('Validation', function () {
 		expect(data.options.details).toBeDefined();
 
 		const details = data.options.details as ValidationError[];
-		expect(details.some((d) => d.field === 'x-custom-header')).toBeTrue();
+		expect(details.some((d) => d.field === 'x-custom-header')).toBe(true);
 	});
 
 	it('should reject invalid body', async function () {
@@ -291,8 +284,8 @@ describe('Validation', function () {
 		expect(data.options.details).toBeDefined();
 
 		const details = data.options.details as ValidationError[];
-		expect(details.some((d) => d.field === 'name')).toBeTrue();
-		expect(details.some((d) => d.field === 'email')).toBeTrue();
+		expect(details.some((d) => d.field === 'name')).toBe(true);
+		expect(details.some((d) => d.field === 'email')).toBe(true);
 	});
 
 	it('should support optional query params', async function () {

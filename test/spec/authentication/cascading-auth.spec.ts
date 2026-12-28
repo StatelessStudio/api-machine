@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { Router as ExpressRouter } from 'express';
 import { BaseApiEndpoint } from '../../../src/router/endpoint';
 import { BaseApiRouter } from '../../../src/router/router';
@@ -51,34 +51,30 @@ describe('Authentication Cascading', () => {
 			}
 		}
 
-		it('supports namespaced inject overrides in cascading',
-			async () => {
-				class TestEndpoint extends BaseApiEndpoint {
-					override inject() {
-						this.container.registerInstance(
-							AUTHENTICATION_KEY, endpointAuth
-						);
-					}
-
-					override async handle() {
-						return {};
-					}
+		it('supports namespaced inject overrides in cascading', async () => {
+			class TestEndpoint extends BaseApiEndpoint {
+				override inject() {
+					this.container.registerInstance(AUTHENTICATION_KEY, endpointAuth);
 				}
 
-				class TestRouter extends BaseApiRouter {
-					override authentication = routerAuth;
-
-					protected async routes() {
-						return [TestEndpoint];
-					}
+				override async handle() {
+					return {};
 				}
+			}
 
-				const router = new TestRouter();
-				await router.register(ExpressRouter(), '');
-				const endpoint = router.registeredRoutes[0];
-				expect(endpoint.getEffectiveAuthentication())
-					.toBe(endpointAuth);
-			});
+			class TestRouter extends BaseApiRouter {
+				override authentication = routerAuth;
+
+				protected async routes() {
+					return [TestEndpoint];
+				}
+			}
+
+			const router = new TestRouter();
+			await router.register(ExpressRouter(), '');
+			const endpoint = router.registeredRoutes[0];
+			expect(endpoint.getEffectiveAuthentication()).toBe(endpointAuth);
+		});
 
 		it('inherits the nearest namespaced scheme or public override', () => {
 			for (const authentication of [routerAuth, null]) {
@@ -88,23 +84,20 @@ describe('Authentication Cascading', () => {
 				parent.registerInstance(AUTHENTICATION_KEY, authentication);
 				const endpoint = new ResolutionEndpoint();
 				endpoint.container.setParent(parent);
-				expect(endpoint.getEffectiveAuthentication())
-					.toBe(authentication);
+				expect(endpoint.getEffectiveAuthentication()).toBe(authentication);
 			}
 		});
 
-		it('ignores legacy registrations when inheriting authentication',
-			() => {
-				for (const legacy of [endpointAuth, null, serverAuthorizer]) {
-					const parent = new DependencyContainer();
-					parent.registerInstance(AUTHENTICATION_KEY, serverAuth);
-					const endpoint = new ResolutionEndpoint();
-					endpoint.container.setParent(parent);
-					endpoint.container.registerInstance('auth', legacy);
-					expect(endpoint.getEffectiveAuthentication())
-						.toBe(serverAuth);
-				}
-			});
+		it('ignores legacy registrations when inheriting authentication', () => {
+			for (const legacy of [endpointAuth, null, serverAuthorizer]) {
+				const parent = new DependencyContainer();
+				parent.registerInstance(AUTHENTICATION_KEY, serverAuth);
+				const endpoint = new ResolutionEndpoint();
+				endpoint.container.setParent(parent);
+				endpoint.container.registerInstance('auth', legacy);
+				expect(endpoint.getEffectiveAuthentication()).toBe(serverAuth);
+			}
+		});
 
 		it('ignores local and inherited legacy registrations', () => {
 			for (const legacy of [serverAuth, null, serverAuthorizer]) {
@@ -274,9 +267,7 @@ describe('Authentication Cascading', () => {
 			) as InheritedEndpoint;
 
 			expect(publicEndpoint.getEffectiveAuthentication()).toBeNull();
-			expect(inheritedEndpoint.getEffectiveAuthentication()).toBe(
-				routerAuth
-			);
+			expect(inheritedEndpoint.getEffectiveAuthentication()).toBe(routerAuth);
 		});
 	});
 
@@ -378,11 +369,7 @@ describe('Authentication Cascading', () => {
 				override authorization = routerRequirement;
 
 				protected async routes() {
-					return [
-						InheritedEndpoint,
-						OverrideEndpoint,
-						PublicEndpoint,
-					];
+					return [InheritedEndpoint, OverrideEndpoint, PublicEndpoint];
 				}
 			}
 
@@ -422,8 +409,7 @@ describe('Authentication Cascading', () => {
 			await router.register(ExpressRouter(), '');
 
 			const requirement =
-				router.registeredRoutes[0]
-					.getEffectiveAuthorizationRequirement();
+				router.registeredRoutes[0].getEffectiveAuthorizationRequirement();
 			expect(requirement).toEqual(routerRequirement);
 		});
 	});

@@ -1,4 +1,4 @@
-import 'jasmine';
+import { afterEach, describe, expect, it } from 'vitest';
 import { RestServer } from '../../../src';
 import { BaseApiRouter, BaseApiEndpoint } from '../../../src/router';
 
@@ -51,9 +51,7 @@ describe('Security Headers Configuration', function () {
 			const response = await fetch(baseUrl);
 			expect(response.status).toBe(200);
 
-			const contentTypeOptions = response.headers.get(
-				'X-Content-Type-Options'
-			);
+			const contentTypeOptions = response.headers.get('X-Content-Type-Options');
 			expect(contentTypeOptions).toBe('nosniff');
 		});
 
@@ -242,9 +240,7 @@ describe('Security Headers Configuration', function () {
 			const response = await fetch(baseUrl);
 			expect(response.status).toBe(200);
 
-			const contentTypeOptions = response.headers.get(
-				'X-Content-Type-Options'
-			);
+			const contentTypeOptions = response.headers.get('X-Content-Type-Options');
 			expect(contentTypeOptions).toBeNull();
 		});
 

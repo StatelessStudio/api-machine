@@ -34,10 +34,7 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends GetEndpoint {
 				override path = '/csv';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					response.type('text/csv');
 					return 'id,name\n1,Alice';
 				}
@@ -47,10 +44,7 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends GetEndpoint {
 				override path = '/custom-headers';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					response.setHeader('X-Custom-Response', 'test-value');
 					// Override the globally disabled X-Powered-By
 					response.setHeader('X-Powered-By', 'api-machine');
@@ -62,10 +56,7 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends GetEndpoint {
 				override path = '/cacheable';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					response.setHeader('Cache-Control', 'max-age=3600');
 					return { cached: true };
 				}
@@ -75,10 +66,7 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends PostEndpoint {
 				override path = '/created';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					response.status(201);
 					return { id: 1, name: request.body?.name };
 				}
@@ -88,10 +76,7 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends DeleteEndpoint {
 				override path = '/no-content';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					response.status(204);
 					return {};
 				}
@@ -134,10 +119,7 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends GetEndpoint {
 				override path = '/cors-headers';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					response.setHeader('Access-Control-Allow-Origin', '*');
 					response.setHeader(
 						'Access-Control-Allow-Methods',
@@ -156,14 +138,8 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends GetEndpoint {
 				override path = '/custom-content-type';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
-					response.setHeader(
-						'Content-Type',
-						'application/vnd.api+json'
-					);
+				override async handle(request: ApiRequest, response: ApiResponse) {
+					response.setHeader('Content-Type', 'application/vnd.api+json');
 					return { data: { type: 'custom' } };
 				}
 			},
@@ -173,14 +149,8 @@ export class RequestResponseRouter extends BaseApiRouter {
 				override path = '/redirect-header';
 				override statusCode = 302;
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
-					response.setHeader(
-						'Location',
-						'/api/request-response/new-location'
-					);
+				override async handle(request: ApiRequest, response: ApiResponse) {
+					response.setHeader('Location', '/api/request-response/new-location');
 					return {};
 				}
 			},
@@ -189,16 +159,10 @@ export class RequestResponseRouter extends BaseApiRouter {
 			class extends GetEndpoint {
 				override path = '/cache-validation';
 
-				override async handle(
-					request: ApiRequest,
-					response: ApiResponse
-				) {
+				override async handle(request: ApiRequest, response: ApiResponse) {
 					const lastModified = new Date('2025-01-01T00:00:00Z');
 					response.setHeader('ETag', '"abc123"');
-					response.setHeader(
-						'Last-Modified',
-						lastModified.toUTCString()
-					);
+					response.setHeader('Last-Modified', lastModified.toUTCString());
 					return { data: 'cached content' };
 				}
 			},

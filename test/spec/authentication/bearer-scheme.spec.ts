@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line max-len
 import { BearerAuthenticationScheme } from '../../../src/authentication/schemes/bearer-authentication-scheme';
 import { UnauthorizedError } from '../../../src/error';
@@ -79,7 +79,7 @@ describe('BearerAuthenticationScheme', () => {
 			const securityScheme = scheme.getSecurityScheme();
 
 			expect(securityScheme).toEqual(
-				jasmine.objectContaining({
+				expect.objectContaining({
 					type: 'http',
 				})
 			);
@@ -159,7 +159,7 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as unknown as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			await middleware(req, res, next);
 
@@ -181,11 +181,11 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as unknown as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
-				fail('Should have thrown UnauthorizedError');
+				throw new Error('Should have thrown UnauthorizedError');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -211,11 +211,11 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as unknown as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
-				fail('Should have thrown UnauthorizedError');
+				throw new Error('Should have thrown UnauthorizedError');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -229,11 +229,11 @@ describe('BearerAuthenticationScheme', () => {
 
 		it('should support optional log parameter', async () => {
 			const mockLog = {
-				warn: jasmine.createSpy('warn'),
-				info: jasmine.createSpy('info'),
-				error: jasmine.createSpy('error'),
-				debug: jasmine.createSpy('debug'),
-				fatal: jasmine.createSpy('fatal'),
+				warn: vi.fn(),
+				info: vi.fn(),
+				error: vi.fn(),
+				debug: vi.fn(),
+				fatal: vi.fn(),
 			};
 
 			const scheme = new BearerAuthenticationScheme({
@@ -250,7 +250,7 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as unknown as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
@@ -265,9 +265,7 @@ describe('BearerAuthenticationScheme', () => {
 
 	describe('Configuration Options', () => {
 		it('should pass checkToken option to middleware', async () => {
-			const checkTokenSpy = jasmine
-				.createSpy('checkToken')
-				.and.returnValue(Promise.resolve(true));
+			const checkTokenSpy = vi.fn().mockResolvedValue(true);
 
 			const scheme = new BearerAuthenticationScheme({
 				checkToken: checkTokenSpy,
@@ -282,7 +280,7 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as unknown as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			await middleware(req, res, next);
 
@@ -317,9 +315,7 @@ describe('BearerAuthenticationScheme', () => {
 
 	describe('InlineAuthenticationScheme methods', () => {
 		it('should execute middleware flow with successful auth', async () => {
-			const checkTokenSpy = jasmine
-				.createSpy('checkToken')
-				.and.returnValue(Promise.resolve(true));
+			const checkTokenSpy = vi.fn().mockResolvedValue(true);
 
 			const scheme = new BearerAuthenticationScheme({
 				checkToken: checkTokenSpy,
@@ -334,9 +330,7 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as AnyResponse;
-			const next = jasmine
-				.createSpy('next')
-				.and.returnValue(Promise.resolve());
+			const next = vi.fn().mockResolvedValue(undefined);
 
 			await middleware(req, res, next);
 
@@ -347,9 +341,7 @@ describe('BearerAuthenticationScheme', () => {
 
 		it('should stop middleware execution on auth error', async () => {
 			const scheme = new BearerAuthenticationScheme({
-				checkToken: jasmine
-					.createSpy('checkToken')
-					.and.returnValue(Promise.resolve(false)),
+				checkToken: vi.fn().mockResolvedValue(false),
 			});
 
 			const middleware = scheme.getMiddleware();
@@ -361,11 +353,11 @@ describe('BearerAuthenticationScheme', () => {
 			} as unknown as AuthenticatedRequest;
 
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
-				fail('Should have thrown error');
+				throw new Error('Should have thrown error');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -382,12 +374,12 @@ describe('BearerAuthenticationScheme', () => {
 
 			try {
 				// Call the actual authenticate method with empty string
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 				await scheme.authenticate({
 					credentials: '',
 					request: {} as ApiRequest,
 				});
-				fail('Should have thrown error');
+				throw new Error('Should have thrown error');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -405,12 +397,12 @@ describe('BearerAuthenticationScheme', () => {
 			try {
 				// Call authenticate with invalid token format
 				// BearerTokenValSan will validate and reject it
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 				await scheme.authenticate({
 					credentials: 'not-a-valid-token',
 					request: {} as ApiRequest,
 				});
-				fail('Should have thrown error');
+				throw new Error('Should have thrown error');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -421,9 +413,7 @@ describe('BearerAuthenticationScheme', () => {
 		});
 
 		it('should check token after validation succeeds', async () => {
-			const checkTokenSpy = jasmine
-				.createSpy('checkToken')
-				.and.returnValue(Promise.resolve(true));
+			const checkTokenSpy = vi.fn().mockResolvedValue(true);
 
 			const scheme = new BearerAuthenticationScheme({
 				checkToken: checkTokenSpy,
@@ -437,9 +427,7 @@ describe('BearerAuthenticationScheme', () => {
 		});
 
 		it('should throw when checkToken fails in authenticate', async () => {
-			const checkTokenSpy = jasmine
-				.createSpy('checkToken')
-				.and.returnValue(Promise.resolve(false));
+			const checkTokenSpy = vi.fn().mockResolvedValue(false);
 
 			const scheme = new BearerAuthenticationScheme({
 				checkToken: checkTokenSpy,
@@ -455,7 +443,7 @@ describe('BearerAuthenticationScheme', () => {
 					request: {} as ApiRequest,
 				});
 
-				fail('Should have thrown error from checkToken');
+				throw new Error('Should have thrown error from checkToken');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);

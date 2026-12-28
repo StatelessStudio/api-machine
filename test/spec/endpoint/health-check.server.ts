@@ -1,5 +1,5 @@
 import { BaseApiRouter } from '../../../src';
-// eslint-disable-next-line max-len
+
 import { HealthCheckEndpoint } from '../../../src';
 
 export class HealthCheckRouter extends BaseApiRouter {

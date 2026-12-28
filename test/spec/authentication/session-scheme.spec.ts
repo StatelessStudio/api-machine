@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	SessionAuthenticationScheme,
 	AuthFlow,
@@ -75,10 +75,7 @@ class TestableSessionDriver extends InMemorySessionDriver {
 		}
 		catch (error) {
 			// Convert generic Error to UnauthorizedError for API consistency
-			if (
-				error instanceof Error &&
-				!(error instanceof UnauthorizedError)
-			) {
+			if (error instanceof Error && !(error instanceof UnauthorizedError)) {
 				throw new UnauthorizedError(error.message, {
 					scheme: 'Bearer',
 				});
@@ -136,7 +133,7 @@ describe('SessionAuthenticationScheme', () => {
 
 			const req = { sessionId: 'session-123' } as AnyRequest;
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			await middleware(req, res, next);
 
@@ -154,7 +151,7 @@ describe('SessionAuthenticationScheme', () => {
 			const request = {
 				headers: { cookie: 'other=value; sessionId=session-123' },
 			} as AnyRequest;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			await scheme.getMiddleware()(request, {} as AnyResponse, next);
 
@@ -170,11 +167,12 @@ describe('SessionAuthenticationScheme', () => {
 			driver.createSession({ id: 'session-123', principal });
 
 			const middleware = scheme.getMiddleware();
-			const initialNext = jasmine.createSpy('initialNext');
-			const revokedNext = jasmine.createSpy('revokedNext');
-			const request = () => ({
-				headers: { cookie: 'sessionId=session-123' },
-			} as AnyRequest);
+			const initialNext = vi.fn();
+			const revokedNext = vi.fn();
+			const request = () =>
+				({
+					headers: { cookie: 'sessionId=session-123' },
+				}) as AnyRequest;
 
 			await middleware(request(), {} as AnyResponse, initialNext);
 			expect(initialNext).toHaveBeenCalled();
@@ -182,9 +180,13 @@ describe('SessionAuthenticationScheme', () => {
 			await driver.revokeSession({ sessionId: 'session-123' });
 
 			const revokedRequest = request();
-			await expectAsync(
-				middleware(revokedRequest, {} as AnyResponse, revokedNext)
-			).toBeRejectedWithError(UnauthorizedError, 'Session not found');
+			const rejected = middleware(
+				revokedRequest,
+				{} as AnyResponse,
+				revokedNext
+			);
+			await expect(rejected).rejects.toThrow(UnauthorizedError);
+			await expect(rejected).rejects.toThrow('Session not found');
 
 			expect(revokedRequest.authenticated).toBeUndefined();
 			expect(revokedRequest.principal).toBeUndefined();
@@ -200,11 +202,11 @@ describe('SessionAuthenticationScheme', () => {
 			const request = {
 				headers: { cookie: 'other=value' },
 			} as AnyRequest;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await scheme.getMiddleware()(request, {} as AnyResponse, next);
-				fail('Should have thrown UnauthorizedError');
+				throw new Error('Should have thrown UnauthorizedError');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -224,11 +226,11 @@ describe('SessionAuthenticationScheme', () => {
 			const request = {
 				headers: { cookie: 'sessionId=%E0%A4%A' },
 			} as AnyRequest;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await scheme.getMiddleware()(request, {} as AnyResponse, next);
-				fail('Should have thrown UnauthorizedError');
+				throw new Error('Should have thrown UnauthorizedError');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -252,7 +254,7 @@ describe('SessionAuthenticationScheme', () => {
 
 			const req = { sessionId: 'session-123' } as AnyRequest;
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			await middleware(req, res, next);
 
@@ -270,11 +272,11 @@ describe('SessionAuthenticationScheme', () => {
 
 			const req = { sessionId: 'invalid-session' } as AnyRequest;
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
-				fail('Should have thrown UnauthorizedError');
+				throw new Error('Should have thrown UnauthorizedError');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -293,11 +295,11 @@ describe('SessionAuthenticationScheme', () => {
 
 			const req = {} as AnyRequest; // No sessionId
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
-				fail('Should have thrown UnauthorizedError');
+				throw new Error('Should have thrown UnauthorizedError');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -321,8 +323,8 @@ describe('SessionAuthenticationScheme', () => {
 			const req1 = { sessionId: 'session-1' } as AnyRequest;
 			const req2 = { sessionId: 'session-2' } as AnyRequest;
 			const res = {} as AnyResponse;
-			const next1 = jasmine.createSpy('next1');
-			const next2 = jasmine.createSpy('next2');
+			const next1 = vi.fn();
+			const next2 = vi.fn();
 
 			await Promise.all([
 				middleware(req1, res, next1),
@@ -346,13 +348,9 @@ describe('SessionAuthenticationScheme', () => {
 			class CustomSessionScheme extends SessionAuthenticationScheme {
 				public readonly schemeName = 'CustomSession';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -400,7 +398,7 @@ describe('SessionAuthenticationScheme', () => {
 			// Use middleware for session requests
 			const middleware = scheme.getMiddleware();
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			const req = { sessionId: testSession.id } as AnyRequest;
 			await middleware(req, res, next);
@@ -422,8 +420,8 @@ describe('SessionAuthenticationScheme', () => {
 			// Both sessions work
 			const middleware = scheme.getMiddleware();
 			const res = {} as AnyResponse;
-			const next1 = jasmine.createSpy('next1');
-			const next2 = jasmine.createSpy('next2');
+			const next1 = vi.fn();
+			const next2 = vi.fn();
 
 			const req1 = { sessionId: session1.id } as AnyRequest;
 			const req2 = { sessionId: session2.id } as AnyRequest;
@@ -450,14 +448,12 @@ describe('SessionAuthenticationScheme', () => {
 			}
 
 			const driver = new LegacySessionDriver();
-			const clear = spyOn(driver, 'clear');
+			const clear = vi.spyOn(driver, 'clear');
 
-			await expectAsync(
+			await expect(
 				driver.revokeSession({ sessionId: 'session' })
-			).toBeResolvedTo(undefined);
-			await expectAsync(driver.revokeSession({})).toBeResolvedTo(
-				undefined
-			);
+			).resolves.toBeUndefined();
+			await expect(driver.revokeSession({})).resolves.toBeUndefined();
 			expect(clear).not.toHaveBeenCalled();
 		});
 	});
@@ -571,9 +567,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				const req = { sessionId: 'valid-session' } as AnyRequest;
 
-				expect(async () => {
-					await driver.checkSession(req);
-				}).not.toThrow();
+				await expect(driver.checkSession(req)).resolves.toBeUndefined();
 			});
 
 			it('should throw for unregistered sessions', async () => {
@@ -582,7 +576,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				try {
 					await driver.checkSession(req);
-					fail('Should have thrown Error');
+					throw new Error('Should have thrown Error');
 				}
 				catch (error) {
 					expect(error).toBeInstanceOf(Error);
@@ -596,13 +590,11 @@ describe('SessionAuthenticationScheme', () => {
 
 				try {
 					await driver.checkSession(req);
-					fail('Should have thrown Error');
+					throw new Error('Should have thrown Error');
 				}
 				catch (error) {
 					expect(error).toBeInstanceOf(Error);
-					expect((error as Error).message).toBe(
-						'No session ID provided'
-					);
+					expect((error as Error).message).toBe('No session ID provided');
 				}
 			});
 		});
@@ -618,55 +610,57 @@ describe('SessionAuthenticationScheme', () => {
 				driver.createSession(session);
 				driver.createSession(otherSession);
 
-				await expectAsync(
+				await expect(
 					driver.revokeSession({ sessionId: session.id })
-				).toBeResolvedTo(undefined);
+				).resolves.toBeUndefined();
 
 				expect(driver.getSessionCount()).toBe(1);
-				await expectAsync(
+				await expect(
 					driver.checkSession({ sessionId: session.id })
-				).toBeRejectedWithError('Session not found');
-				expect(await driver.getSession({ sessionId: session.id }))
-					.toEqual({ id: session.id });
-				await expectAsync(
+				).rejects.toThrow('Session not found');
+				expect(await driver.getSession({ sessionId: session.id })).toEqual({
+					id: session.id,
+				});
+				await expect(
 					driver.checkSession({ sessionId: otherSession.id })
-				).toBeResolvedTo(undefined);
-				expect(await driver.getSession({ sessionId: otherSession.id }))
-					.toBe(otherSession);
+				).resolves.toBeUndefined();
+				expect(await driver.getSession({ sessionId: otherSession.id })).toBe(
+					otherSession
+				);
 			});
 
 			it('succeeds for unknown or already revoked IDs', async () => {
 				const driver = new InMemorySessionDriver();
 				driver.createSession({ id: 'session' });
 
-				await expectAsync(
+				await expect(
 					driver.revokeSession({ sessionId: 'unknown' })
-				).toBeResolvedTo(undefined);
-				await expectAsync(
+				).resolves.toBeUndefined();
+				await expect(
 					driver.revokeSession({ sessionId: 'session' })
-				).toBeResolvedTo(undefined);
-				await expectAsync(
+				).resolves.toBeUndefined();
+				await expect(
 					driver.revokeSession({ sessionId: 'session' })
-				).toBeResolvedTo(undefined);
+				).resolves.toBeUndefined();
 
 				expect(driver.getSessionCount()).toBe(0);
 			});
 
-			it('rejects missing and empty IDs without removing default',
-				async () => {
-					const driver = new InMemorySessionDriver();
-					const session: Session = { id: 'default-session' };
-					driver.createSession(session);
+			it('rejects missing and empty IDs without removing default', async () => {
+				const driver = new InMemorySessionDriver();
+				const session: Session = { id: 'default-session' };
+				driver.createSession(session);
 
-					await expectAsync(driver.revokeSession({}))
-						.toBeRejectedWithError('No session ID provided');
-					await expectAsync(driver.revokeSession({ sessionId: '' }))
-						.toBeRejectedWithError('No session ID provided');
+				await expect(driver.revokeSession({})).rejects.toThrow(
+					'No session ID provided'
+				);
+				await expect(driver.revokeSession({ sessionId: '' })).rejects.toThrow(
+					'No session ID provided'
+				);
 
-					expect(driver.getSessionCount()).toBe(1);
-					expect(await driver.getSession({})).toBe(session);
-				}
-			);
+				expect(driver.getSessionCount()).toBe(1);
+				expect(await driver.getSession({})).toBe(session);
+			});
 		});
 	});
 
@@ -711,13 +705,9 @@ describe('SessionAuthenticationScheme', () => {
 			class TestSchemeWithSteps extends SessionAuthenticationScheme {
 				public readonly schemeName = 'TestScheme';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -785,13 +775,9 @@ describe('SessionAuthenticationScheme', () => {
 			class TestSchemeWithRoutes extends SessionAuthenticationScheme {
 				public readonly schemeName = 'TestScheme';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -834,13 +820,9 @@ describe('SessionAuthenticationScheme', () => {
 			class SimpleSessionScheme extends SessionAuthenticationScheme {
 				public readonly schemeName = 'SimpleSession';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -884,13 +866,9 @@ describe('SessionAuthenticationScheme', () => {
 			class MultiStepScheme extends SessionAuthenticationScheme {
 				public readonly schemeName = 'MultiStep';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -943,7 +921,6 @@ describe('SessionAuthenticationScheme', () => {
 			expect(endpoints.length).toBe(3);
 			// All should be endpoint classes
 			endpoints.forEach((endpoint) => {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				expect(typeof endpoint).toBe('function');
 			});
 		});
@@ -952,13 +929,9 @@ describe('SessionAuthenticationScheme', () => {
 			class EmptySessionScheme extends SessionAuthenticationScheme {
 				public readonly schemeName = 'EmptySession';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -986,13 +959,9 @@ describe('SessionAuthenticationScheme', () => {
 			class MatchingScheme extends SessionAuthenticationScheme {
 				public readonly schemeName = 'Matching';
 
-				public constructor(
-					options: { sessionDriver?: SessionDriver } = {}
-				) {
+				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
-						sessionDriver:
-							options.sessionDriver ||
-							new InMemorySessionDriver(),
+						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
 
@@ -1029,7 +998,6 @@ describe('SessionAuthenticationScheme', () => {
 			expect(endpoints.length).toBe(2);
 			// Verify they are classes/functions
 			endpoints.forEach((endpoint) => {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				expect(typeof endpoint).toBe('function');
 			});
 		});

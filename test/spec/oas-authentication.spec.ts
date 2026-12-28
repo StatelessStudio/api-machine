@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { OasEndpointConverter, OasRestServerConverter } from '../../src/oas';
 // eslint-disable-next-line max-len
 import { BearerAuthenticationScheme } from '../../src/authentication/schemes/bearer-authentication-scheme';
@@ -217,7 +217,7 @@ describe('OAS Authentication Integration', () => {
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const schemes = (converter as any).securitySchemes;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 			expect(Object.keys(schemes).length).toBe(1);
 			expect(schemes['SharedAuth']).toBeDefined();
 		});
@@ -247,7 +247,7 @@ describe('OAS Authentication Integration', () => {
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const schemes = (converter as any).securitySchemes;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 			expect(Object.keys(schemes).length).toBe(0);
 		});
 
@@ -276,7 +276,7 @@ describe('OAS Authentication Integration', () => {
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const schemes = (converter as any).securitySchemes;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 			expect(Object.keys(schemes).length).toBe(0);
 		});
 
@@ -321,9 +321,7 @@ describe('OAS Authentication Integration', () => {
 			const spec = await converter.getOpenApiSpec(mockServer as any);
 
 			expect(spec.components?.securitySchemes).toBeDefined();
-			expect(
-				spec.components?.securitySchemes?.['BearerAuth']
-			).toBeDefined();
+			expect(spec.components?.securitySchemes?.['BearerAuth']).toBeDefined();
 		});
 
 		it('sets global security with server auth', async () => {
@@ -470,9 +468,7 @@ describe('OAS Authentication Integration', () => {
 			const spec = await converter.getOpenApiSpec(mockServer as any);
 
 			expect(spec.components?.securitySchemes).toBeDefined();
-			const schemeKeys = Object.keys(
-				spec.components?.securitySchemes || {}
-			);
+			const schemeKeys = Object.keys(spec.components?.securitySchemes || {});
 			expect(schemeKeys).toContain('BearerAuth');
 			expect(schemeKeys).toContain('AdminBearer');
 		});

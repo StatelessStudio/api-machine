@@ -1,8 +1,9 @@
-import 'jasmine';
-import { MockConsole } from 'ts-jasmine-spies';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MockConsole } from '../../mock-console';
 
 import { env } from '../../env';
 import { ErrorResponse } from '../../../src/error';
+import { testLog } from './authentication.server';
 
 describe('Authentication Middleware', function () {
 	const baseUrl = env.API_URL;
@@ -11,8 +12,10 @@ describe('Authentication Middleware', function () {
 	let mockConsole: MockConsole;
 
 	beforeEach(async function () {
-		mockConsole = new MockConsole();
+		mockConsole = new MockConsole(testLog);
 	});
+
+	afterEach(() => vi.restoreAllMocks());
 
 	describe('Protected Routes (/protected/*)', function () {
 		const protectedEndpoint = `${baseUrl}/protected/test`;
@@ -189,10 +192,10 @@ describe('Authentication Middleware', function () {
 
 			const data = (await response.json()) as ErrorResponse;
 			expect(data).toEqual({
-				error: jasmine.any(String),
-				message: jasmine.any(String),
-				timestamp: jasmine.any(String),
-				options: jasmine.any(Object),
+				error: expect.any(String),
+				message: expect.any(String),
+				timestamp: expect.any(String),
+				options: expect.any(Object),
 			});
 
 			expect(Object.keys(data)).toEqual([
@@ -214,10 +217,10 @@ describe('Authentication Middleware', function () {
 
 			const data = (await response.json()) as ErrorResponse;
 			expect(data).toEqual({
-				error: jasmine.any(String),
-				message: jasmine.any(String),
-				timestamp: jasmine.any(String),
-				options: jasmine.any(Object),
+				error: expect.any(String),
+				message: expect.any(String),
+				timestamp: expect.any(String),
+				options: expect.any(Object),
 			});
 
 			expect(Object.keys(data)).toEqual([
@@ -243,10 +246,10 @@ describe('Authentication Middleware', function () {
 
 			const data = (await response.json()) as ErrorResponse;
 			expect(data).toEqual({
-				error: jasmine.any(String),
-				message: jasmine.any(String),
-				timestamp: jasmine.any(String),
-				options: jasmine.any(Object),
+				error: expect.any(String),
+				message: expect.any(String),
+				timestamp: expect.any(String),
+				options: expect.any(Object),
 			});
 
 			expect(Object.keys(data)).toEqual([
@@ -302,11 +305,7 @@ describe('Authentication Middleware', function () {
 			const noAuthRequest = fetch(`${baseUrl}/protected/test`);
 
 			const [validResponse, invalidResponse, noAuthResponse] =
-				await Promise.all([
-					validRequest,
-					invalidRequest,
-					noAuthRequest,
-				]);
+				await Promise.all([validRequest, invalidRequest, noAuthRequest]);
 
 			expect(validResponse.status).toBe(200); // Passes auth
 			expect(invalidResponse.status).toBe(401); // Invalid token

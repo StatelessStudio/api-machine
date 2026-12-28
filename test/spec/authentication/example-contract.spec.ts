@@ -1,8 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { BaseApiRouter, RestServer } from '../../../src';
-import { LogInterface } from '../../../src/log';
-import {
-	BearerAuthRouter,
-} from '../../../examples/complete-example/auth/inline-auth';
+import type { ApiAuthorizationService } from '../../../src/authorization';
+import { BearerAuthRouter } from '../../../examples/complete-example/auth/inline-auth';
 import {
 	oauth2Scheme,
 	OAuth2Router,
@@ -12,7 +12,7 @@ describe('Complete authentication example contracts', () => {
 	let server: RestServer;
 	let url: string;
 	let policyFailure: boolean;
-	let evaluated: jasmine.Spy;
+	let evaluated: Mock<ApiAuthorizationService['evaluate']>;
 
 	class ProtectedRouter extends BearerAuthRouter {
 		override authorization = { action: 'read', resource: 'demo' };
@@ -37,28 +37,26 @@ describe('Complete authentication example contracts', () => {
 
 	beforeEach(async () => {
 		policyFailure = false;
-		evaluated = jasmine
-			.createSpy('evaluate')
-			.and.callFake(
-				async ({ principal }: { principal: { id: string } }) => {
-					if (policyFailure) {
-						throw new Error('Private policy backend failure');
-					}
-
-					return { allowed: principal.id === 'demo-user' };
+		evaluated = vi.fn<ApiAuthorizationService['evaluate']>(
+			async ({ principal }) => {
+				if (policyFailure) {
+					throw new Error('Private policy backend failure');
 				}
-			);
+
+				return { allowed: principal.id === 'demo-user' };
+			}
+		);
 
 		const instance = new Server({
 			port: 0,
 			authorizer: { evaluate: evaluated },
-			log: jasmine.createSpyObj<LogInterface>('log', [
-				'fatal',
-				'error',
-				'warn',
-				'info',
-				'debug',
-			]),
+			log: {
+				fatal: vi.fn(),
+				error: vi.fn(),
+				warn: vi.fn(),
+				info: vi.fn(),
+				debug: vi.fn(),
+			},
 		});
 
 		server = instance;
@@ -81,12 +79,13 @@ describe('Complete authentication example contracts', () => {
 
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual(
-			jasmine.objectContaining({
+			expect.objectContaining({
 				principal: { id: 'demo-user' },
 			})
 		);
-		expect(evaluated).toHaveBeenCalledOnceWith(
-			jasmine.objectContaining({
+		expect(evaluated).toHaveBeenCalledOnce();
+		expect(evaluated).toHaveBeenCalledWith(
+			expect.objectContaining({
 				principal: { id: 'demo-user' },
 				action: 'read',
 				resource: 'demo',
@@ -107,12 +106,11 @@ describe('Complete authentication example contracts', () => {
 
 	it('documents the OAuth2 session scheme metadata', () => {
 		expect(oauth2Scheme.getSecurityScheme()).toEqual(
-			jasmine.objectContaining({
+			expect.objectContaining({
 				type: 'oauth2',
-				flows: jasmine.objectContaining({
-					authorizationCode: jasmine.objectContaining({
-						authorizationUrl:
-							'http://localhost:3000/oauth/authorize',
+				flows: expect.objectContaining({
+					authorizationCode: expect.objectContaining({
+						authorizationUrl: 'http://localhost:3000/oauth/authorize',
 						tokenUrl: 'http://localhost:3000/oauth/token',
 						scopes: { 'read:data': 'Read data' },
 					}),
@@ -121,112 +119,42 @@ describe('Complete authentication example contracts', () => {
 		);
 	});
 
-	it(
-		'rejects incomplete and invalid OAuth2 authorization payloads',
-		async () => {
-			const missingFields = await fetch(`${url}/oauth/authorize`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					username: 'demo',
-					password: 'demo',
-				}),
-			});
-			expect(missingFields.status).toBe(401);
-
-			const invalidChallenge = await fetch(`${url}/oauth/authorize`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					username: 'demo',
-					password: 'demo',
-					challenge: 'missing-challenge',
-				}),
-			});
-			expect(invalidChallenge.status).toBe(401);
-
-			const challengeResponse = await fetch(`${url}/oauth/challenge`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({}),
-			});
-			expect(challengeResponse.status).toBe(200);
-			const challengeValue = (
-			(await challengeResponse.json()) as Record<string, string>
-			)['challenge'];
-
-			jasmine.clock().install();
-			try {
-				jasmine.clock().mockDate(new Date(Date.now() + 6 * 60 * 1000));
-				const stale = await fetch(`${url}/oauth/authorize`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						username: 'demo',
-						password: 'demo',
-						challenge: challengeValue,
-					}),
-				});
-				expect(stale.status).toBe(401);
-			}
-			finally {
-				jasmine.clock().uninstall();
-			}
-
-			const secondChallengeResponse = await fetch(
-				`${url}/oauth/challenge`,
-				{
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({}),
-				}
-			);
-			expect(secondChallengeResponse.status).toBe(200);
-
-			const secondChallengeValue = (
-			(await secondChallengeResponse.json()) as Record<string, string>
-			)['challenge'];
-
-			const invalidCredentials = await fetch(`${url}/oauth/authorize`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					username: 'demo',
-					password: 'wrong',
-					challenge: secondChallengeValue,
-				}),
-			});
-			expect(invalidCredentials.status).toBe(401);
+	it('rejects incomplete and invalid OAuth2 authorization payloads', async () => {
+		const missingFields = await fetch(`${url}/oauth/authorize`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				username: 'demo',
+				password: 'demo',
+			}),
 		});
+		expect(missingFields.status).toBe(401);
 
-	it(
-		'rejects invalid or expired OAuth2 authorization codes',
-		async () => {
-			const challenge = await fetch(`${url}/oauth/challenge`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({}),
-			});
-			expect(challenge.status).toBe(200);
-			const challengeValue = (
-			(await challenge.json()) as Record<string, string>
-			)['challenge'];
+		const invalidChallenge = await fetch(`${url}/oauth/authorize`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				username: 'demo',
+				password: 'demo',
+				challenge: 'missing-challenge',
+			}),
+		});
+		expect(invalidChallenge.status).toBe(401);
 
-			const missingCode = await fetch(`${url}/oauth/token`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({}),
-			});
-			expect(missingCode.status).toBe(401);
+		const challengeResponse = await fetch(`${url}/oauth/challenge`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({}),
+		});
+		expect(challengeResponse.status).toBe(200);
+		const challengeValue = (
+			(await challengeResponse.json()) as Record<string, string>
+		)['challenge'];
 
-			const invalidCode = await fetch(`${url}/oauth/token`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ code: 'missing-code' }),
-			});
-			expect(invalidCode.status).toBe(401);
-
-			const authorize = await fetch(`${url}/oauth/authorize`, {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		try {
+			vi.setSystemTime(new Date(Date.now() + 6 * 60 * 1000));
+			const stale = await fetch(`${url}/oauth/authorize`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -235,25 +163,86 @@ describe('Complete authentication example contracts', () => {
 					challenge: challengeValue,
 				}),
 			});
-			expect(authorize.status).toBe(200);
-			const code = ((await authorize.json()) as Record<string, string>)[
-				'code'
-			];
+			expect(stale.status).toBe(401);
+		}
+		finally {
+			vi.useRealTimers();
+		}
 
-			jasmine.clock().install();
-			try {
-				jasmine.clock().mockDate(new Date(Date.now() + 61 * 1000));
-				const expiredCode = await fetch(`${url}/oauth/token`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ code }),
-				});
-				expect(expiredCode.status).toBe(401);
-			}
-			finally {
-				jasmine.clock().uninstall();
-			}
+		const secondChallengeResponse = await fetch(`${url}/oauth/challenge`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({}),
 		});
+		expect(secondChallengeResponse.status).toBe(200);
+
+		const secondChallengeValue = (
+			(await secondChallengeResponse.json()) as Record<string, string>
+		)['challenge'];
+
+		const invalidCredentials = await fetch(`${url}/oauth/authorize`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				username: 'demo',
+				password: 'wrong',
+				challenge: secondChallengeValue,
+			}),
+		});
+		expect(invalidCredentials.status).toBe(401);
+	});
+
+	it('rejects invalid or expired OAuth2 authorization codes', async () => {
+		const challenge = await fetch(`${url}/oauth/challenge`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({}),
+		});
+		expect(challenge.status).toBe(200);
+		const challengeValue = ((await challenge.json()) as Record<string, string>)[
+			'challenge'
+		];
+
+		const missingCode = await fetch(`${url}/oauth/token`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({}),
+		});
+		expect(missingCode.status).toBe(401);
+
+		const invalidCode = await fetch(`${url}/oauth/token`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ code: 'missing-code' }),
+		});
+		expect(invalidCode.status).toBe(401);
+
+		const authorize = await fetch(`${url}/oauth/authorize`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				username: 'demo',
+				password: 'demo',
+				challenge: challengeValue,
+			}),
+		});
+		expect(authorize.status).toBe(200);
+		const code = ((await authorize.json()) as Record<string, string>)['code'];
+
+		vi.useFakeTimers({ toFake: ['Date'] });
+		try {
+			vi.setSystemTime(new Date(Date.now() + 61 * 1000));
+			const expiredCode = await fetch(`${url}/oauth/token`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ code }),
+			});
+			expect(expiredCode.status).toBe(401);
+		}
+		finally {
+			vi.useRealTimers();
+		}
+	});
 
 	it('clears both inherited requirements on the public example', async () => {
 		const response = await fetch(`${url}/bearer/public`);
@@ -294,7 +283,7 @@ describe('Complete authentication example contracts', () => {
 
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual(
-			jasmine.objectContaining({
+			expect.objectContaining({
 				principal: { id: 'demo' },
 			})
 		);

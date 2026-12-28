@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { RestServer } from '../src';
 import { BaseApiEndpoint, BaseApiRouter } from '../src/router';
 import { UnauthorizedError } from '../src/error';
@@ -6,9 +7,9 @@ import { MethodsRouter } from './spec/endpoint/endpoint-methods.server';
 import { RoutingRouter } from './spec/endpoint/endpoint-routing.server';
 // eslint-disable-next-line max-len
 import { RequestResponseRouter } from './spec/endpoint/endpoint-request-response.server';
-// eslint-disable-next-line max-len
+
 import { QueryParamsRouter } from './spec/endpoint/query-params.server';
-// eslint-disable-next-line max-len
+
 import { HealthCheckRouter } from './spec/endpoint/health-check.server';
 import { MiddlewareRouter } from './spec/router/middleware.server';
 import { ProtectedRouter } from './spec/authentication/authentication.server';
@@ -30,6 +31,7 @@ export class TestRouter extends BaseApiRouter {
 				override async handle() {
 					throw new Error('Test error');
 
+					// eslint-disable-next-line no-unreachable
 					return {};
 				}
 			},
@@ -58,6 +60,7 @@ export class TestRouter extends BaseApiRouter {
 						},
 					});
 
+					// eslint-disable-next-line no-unreachable
 					return {};
 				}
 			},
@@ -100,6 +103,14 @@ export class MainRouter extends BaseApiRouter {
 
 export class TestServer extends RestServer {
 	public override router = MainRouter;
+
+	public override async stop(): Promise<void> {
+		if (this.listener?.listening) {
+			const closed = once(this.listener, 'close');
+			await super.stop();
+			await closed;
+		}
+	}
 }
 
 export const server = new TestServer({

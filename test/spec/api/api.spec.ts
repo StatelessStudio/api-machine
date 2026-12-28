@@ -1,8 +1,8 @@
-import 'jasmine';
-import { MockConsole } from 'ts-jasmine-spies';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MockConsole } from '../../mock-console';
 
 import { env } from '../../env';
-import { server } from '../../test-server';
+import { TestServer } from '../../test-server';
 import { ErrorResponse } from '../../../src/error';
 import { defaultRestServerOptions } from '../../../src';
 
@@ -11,8 +11,10 @@ describe('API Server', function () {
 	let mockConsole: MockConsole;
 
 	beforeEach(() => {
-		mockConsole = new MockConsole();
+		mockConsole = new MockConsole(defaultRestServerOptions.log);
 	});
+
+	afterEach(() => vi.restoreAllMocks());
 
 	describe('Server Status', function () {
 		it('should be running and accessible', async function () {
@@ -51,9 +53,7 @@ describe('API Server', function () {
 	describe('CORS Support', function () {
 		it('should include CORS headers', async function () {
 			const response = await fetch(baseUrl);
-			const corsHeader = response.headers.get(
-				'access-control-allow-origin'
-			);
+			const corsHeader = response.headers.get('access-control-allow-origin');
 
 			// CORS should be enabled (could be * or specific origin)
 			expect(corsHeader).toBeDefined();
@@ -98,7 +98,8 @@ describe('API Server', function () {
 
 	describe('Startup errors', function () {
 		it('should throw error for port already in use', async function () {
-			await expectAsync(server.start()).toBeRejectedWithError(
+			const server = new TestServer({ port: env.API_PORT });
+			await expect(server.start()).rejects.toThrow(
 				'listen EADDRINUSE: address already in use :::' + env.API_PORT
 			);
 		});
@@ -140,9 +141,7 @@ describe('API Server', function () {
 			expect(response.status).toBe(401);
 
 			// Check that custom headers are set
-			expect(response.headers.get('WWW-Authenticate')).toContain(
-				'TestRealm'
-			);
+			expect(response.headers.get('WWW-Authenticate')).toContain('TestRealm');
 			expect(response.headers.get('X-Custom-Header')).toBe('test-value');
 
 			const data = (await response.json()) as ErrorResponse;

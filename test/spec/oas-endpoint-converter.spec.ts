@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { OasEndpointConverter } from '../../src/oas/oas-endpoint-converter';
 
 describe('OasEndpointConverter', () => {

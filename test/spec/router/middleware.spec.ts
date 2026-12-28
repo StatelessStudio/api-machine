@@ -1,9 +1,9 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { env } from '../../env';
 import { callOrder } from './middleware.server';
 import { ErrorResponse } from '../../../src';
 
-describe('Router and Endpoint Middleware (Jasmine)', function () {
+describe('Router and Endpoint Middleware', function () {
 	const baseUrl = env.API_URL + '/middleware-test';
 
 	it('should call router middleware before endpoint', async function () {
@@ -16,10 +16,7 @@ describe('Router and Endpoint Middleware (Jasmine)', function () {
 		const data = (await response.json()) as { ok: boolean };
 
 		expect(data.ok).toBe(true);
-		expect(callOrder['middleware-first']).toEqual([
-			'router-mw',
-			'endpoint',
-		]);
+		expect(callOrder['middleware-first']).toEqual(['router-mw', 'endpoint']);
 	});
 
 	it('should call endpoint middleware before handler', async function () {
@@ -47,11 +44,7 @@ describe('Router and Endpoint Middleware (Jasmine)', function () {
 		const data = (await response.json()) as { ok: boolean };
 
 		expect(data.ok).toBe(true);
-		expect(callOrder['both']).toEqual([
-			'router-mw',
-			'endpoint-mw',
-			'endpoint',
-		]);
+		expect(callOrder['both']).toEqual(['router-mw', 'endpoint-mw', 'endpoint']);
 	});
 
 	const authUrl = baseUrl + '/auth';
