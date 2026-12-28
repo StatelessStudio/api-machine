@@ -22,7 +22,14 @@ export type ApiRequest = AuthenticatedRequest;
 export type ApiResponse = ExpressResponse;
 export type ApiNextFunction = ExpressNextFunction;
 
-export type ApiResponseData = string | Buffer | object;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ApiResponseObject = { [key: string]: any };
+
+export type ApiResponseData =
+	| string
+	| Buffer
+	| ApiResponseObject
+	| ApiResponseObject[];
 
 export enum EndpointMethod {
 	GET = 'get',
@@ -170,7 +177,7 @@ export abstract class BaseApiEndpoint extends BaseApiRoute {
 		request: ApiRequest,
 		response: ApiResponse,
 		next: ApiNextFunction
-	): Promise<ApiResponseData> {
+	): Promise<ApiResponse> {
 		await this.checkRequest(request);
 		const data = await this.handle(request, response, next);
 
