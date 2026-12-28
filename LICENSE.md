@@ -1,4 +1,6 @@
-Copyright (c) 2022 api-machine and others
+Copyright (c) 2026 StatelessStudio, riao-project, and others
+
+MIT
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the

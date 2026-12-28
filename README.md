@@ -284,6 +284,12 @@ See **[Authentication Documentation](docs/authentication.md)** for complete usag
 
 Routers and endpoints support Express middleware for logging, validation, and more. See [Middleware Support](docs/middleware.md) for usage and examples.
 
-## Contributing & Development
+## Contributing
 
-See [contributing.md](docs/contributing/contributing.md) for information on how to develop or contribute to this project!
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Setup Guide](./docs/contributing/setup.md)
+- [Development Guide](./docs/contributing/development.md)
+
+## License
+
+Licensed under the [MIT License](LICENSE.md).
