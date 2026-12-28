@@ -44,54 +44,57 @@ You can customize security headers when creating your server:
 import { RestServer } from 'api-machine';
 
 class MyServer extends RestServer {
-    override async routes() {
-        return [/* your routers */];
-    }
+	override async routes() {
+		return [/* your routers */];
+	}
 }
 
 // Example 1: Default security (recommended)
 const server = new MyServer({
-    port: 3000
+	port: 3000,
 });
 
 // Example 2: Custom security configuration
 const server = new MyServer({
-    port: 3000,
-    securityHeaders: {
-        disableXPoweredBy: true,      // Remove X-Powered-By
-        noSniff: true,                 // Set X-Content-Type-Options
-        frameOptions: 'SAMEORIGIN',    // Allow same-origin iframes
-        xssProtection: true,           // Set X-XSS-Protection
-        hsts: 31536000,                // Enable HSTS for 1 year (HTTPS only!)
-    }
+	port: 3000,
+	securityHeaders: {
+		disableXPoweredBy: true, // Remove X-Powered-By
+		noSniff: true, // Set X-Content-Type-Options
+		frameOptions: 'SAMEORIGIN', // Allow same-origin iframes
+		xssProtection: true, // Set X-XSS-Protection
+		hsts: 31536000, // Enable HSTS for 1 year (HTTPS only!)
+	},
 });
 
 // Example 3: Disable security headers (not recommended)
 const server = new MyServer({
-    port: 3000,
-    securityHeaders: {
-        disableXPoweredBy: false,
-        noSniff: false,
-        frameOptions: false,
-        xssProtection: false,
-        hsts: false,
-    }
+	port: 3000,
+	securityHeaders: {
+		disableXPoweredBy: false,
+		noSniff: false,
+		frameOptions: false,
+		xssProtection: false,
+		hsts: false,
+	},
 });
 ```
 
 ## Security Headers Options
 
 ### disableXPoweredBy
+
 - **Type:** `boolean`
 - **Default:** `true`
 - **Description:** Disables the `X-Powered-By` header to prevent server fingerprinting
 
 ### noSniff
+
 - **Type:** `boolean`
 - **Default:** `true`
 - **Description:** Sets `X-Content-Type-Options: nosniff` to prevent MIME type sniffing
 
 ### frameOptions
+
 - **Type:** `'DENY' | 'SAMEORIGIN' | false`
 - **Default:** `'DENY'`
 - **Description:** Controls the `X-Frame-Options` header
@@ -100,11 +103,13 @@ const server = new MyServer({
   - `false`: Header not set
 
 ### xssProtection
+
 - **Type:** `boolean`
 - **Default:** `true`
 - **Description:** Sets `X-XSS-Protection: 1; mode=block` for legacy browser protection
 
 ### hsts
+
 - **Type:** `number | false`
 - **Default:** `false`
 - **Description:** Sets `Strict-Transport-Security` header with max-age in seconds
@@ -120,20 +125,20 @@ You can override global security headers in individual endpoints:
 import { ApiRequest, ApiResponse, BaseApiEndpoint } from 'api-machine';
 
 export class CustomHeaderEndpoint extends BaseApiEndpoint {
-    override path = '/custom';
+	override path = '/custom';
 
-    async handle(request: ApiRequest, response: ApiResponse) {
-        // Override global X-Frame-Options for this endpoint
-        response.setHeader('X-Frame-Options', 'SAMEORIGIN');
-        
-        // Add custom header
-        response.setHeader('X-Custom-Header', 'value');
-        
-        // Override X-Powered-By (if you really need to)
-        response.setHeader('X-Powered-By', 'MyCustomServer/1.0');
-        
-        return { success: true };
-    }
+	async handle(request: ApiRequest, response: ApiResponse) {
+		// Override global X-Frame-Options for this endpoint
+		response.setHeader('X-Frame-Options', 'SAMEORIGIN');
+
+		// Add custom header
+		response.setHeader('X-Custom-Header', 'value');
+
+		// Override X-Powered-By (if you really need to)
+		response.setHeader('X-Powered-By', 'MyCustomServer/1.0');
+
+		return { success: true };
+	}
 }
 ```
 

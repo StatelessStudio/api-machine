@@ -6,7 +6,7 @@ import { HttpErrorOptions } from '../error-options';
  * The server refuses to brew coffee because it is a teapot (RFC 2324)
  */
 export class ImATeapotError extends HTTPError {
-	constructor(message = 'I\'m a teapot', options: HttpErrorOptions = {}) {
+	constructor(message = "I'm a teapot", options: HttpErrorOptions = {}) {
 		super(message, options);
 	}
 

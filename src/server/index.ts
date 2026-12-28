@@ -1,2 +1,5 @@
 export { RestServer } from './server';
-export { RestServerOptions, defaultRestServerOptions } from './server-options';
+export {
+	type RestServerOptions,
+	defaultRestServerOptions,
+} from './server-options';

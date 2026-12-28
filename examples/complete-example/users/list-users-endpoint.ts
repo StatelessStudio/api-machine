@@ -16,7 +16,7 @@ import { UsersRepository } from './users-repository';
 export class ListUsersEndpoint extends GetEndpoint {
 	override path = '/';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override params = new ObjectValSan({
 		schema: {

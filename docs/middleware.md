@@ -11,17 +11,17 @@ import { BaseApiRouter } from 'src/router/router';
 import { RequestHandler } from 'express';
 
 const logMiddleware: RequestHandler = (req, res, next) => {
-  console.log('Request:', req.method, req.path);
-  next();
+	console.log('Request:', req.method, req.path);
+	next();
 };
 
 export class MyRouter extends BaseApiRouter {
-  override path = '/api';
-  override middleware = [logMiddleware];
+	override path = '/api';
+	override middleware = [logMiddleware];
 
-  async routes() {
-    return [/* your endpoints */];
-  }
+	async routes() {
+		return [/* your endpoints */];
+	}
 }
 ```
 
@@ -34,22 +34,22 @@ import { BaseApiEndpoint, EndpointMethod } from 'src/router/endpoint';
 import { RequestHandler } from 'express';
 
 const authMiddleware: RequestHandler = (req, res, next) => {
-  if (req.headers['authorization'] === 'Bearer validtoken') {
-    next();
-  } else {
-    res.status(401).json({ error: 'Unauthorized' });
-  }
+	if (req.headers['authorization'] === 'Bearer validtoken') {
+		next();
+	} else {
+		res.status(401).json({ error: 'Unauthorized' });
+	}
 };
 
 export class MyEndpoint extends BaseApiEndpoint {
-  override path = '/secure';
-  override method = EndpointMethod.GET;
+	override path = '/secure';
+	override method = EndpointMethod.GET;
 
-  override middleware = [authMiddleware];
-  
-  async handle(req, res) {
-    return { ok: true };
-  }
+	override middleware = [authMiddleware];
+
+	async handle(req, res) {
+		return { ok: true };
+	}
 }
 ```
 
@@ -62,10 +62,12 @@ export class MyEndpoint extends BaseApiEndpoint {
 If any middleware sends a response (e.g., for authentication failure), the endpoint handler will not be called.
 
 ## Example Use Cases
+
 - Authentication/authorization
 - Logging
 - Input validation
 - Rate limiting
 
 ## See Also
+
 - [Express Middleware Documentation](https://expressjs.com/en/guide/using-middleware.html)

@@ -9,32 +9,32 @@ import { RestServer, BaseApiRouter, BaseApiEndpoint } from 'api-machine';
 import { BearerAuthenticationScheme } from 'api-machine';
 
 class SecureEndpoint extends BaseApiEndpoint {
-  override path = '/data';
-  
-  async handle(request, response) {
-    return { message: 'Secure data' };
-  }
+	override path = '/data';
+
+	async handle(request, response) {
+		return { message: 'Secure data' };
+	}
 }
 
 class ApiRouter extends BaseApiRouter {
-  override path = '/api';
-  override authentication = new BearerAuthenticationScheme({
-    checkToken: async (token: string) =>
-      token === 'secret-token' ? { id: 'router-user' } : false,
-    schemeName: 'BearerAuth',
-  });
-  
-  async routes() {
-    return [SecureEndpoint];
-  }
+	override path = '/api';
+	override authentication = new BearerAuthenticationScheme({
+		checkToken: async (token: string) =>
+			token === 'secret-token' ? { id: 'router-user' } : false,
+		schemeName: 'BearerAuth',
+	});
+
+	async routes() {
+		return [SecureEndpoint];
+	}
 }
 
 const server = new RestServer({
-  port: 4000,
-  authentication: new BearerAuthenticationScheme({
-    checkToken: async (token: string) =>
-      token === 'server-token' ? { id: 'server-user' } : false,
-  }),
+	port: 4000,
+	authentication: new BearerAuthenticationScheme({
+		checkToken: async (token: string) =>
+			token === 'server-token' ? { id: 'server-user' } : false,
+	}),
 });
 ```
 
@@ -43,7 +43,9 @@ const server = new RestServer({
 api-machine supports two main types of authentication schemes:
 
 ### Inline Authentication Schemes
+
 Run authentication inline **on every request**. Credentials are extracted and validated immediately:
+
 - Extract credentials from the request (e.g., Bearer tokens from Authorization header)
 - Validate credentials synchronously
 - Middleware runs for every incoming request
@@ -51,7 +53,9 @@ Run authentication inline **on every request**. Credentials are extracted and va
 - Use for: Stateless authentication (tokens, API keys)
 
 ### Session Authentication Schemes
+
 Provide an `AuthFlow` to **obtain a session**, then verify that session **on every request**:
+
 - Define multi-step authentication process using `AuthFlow` (e.g., challenge → authorization → token exchange)
 - Session is obtained once through the auth flow
 - Session is then validated by checking the session ID on each subsequent request
@@ -76,24 +80,24 @@ A public endpoint inside an authorization-protected router must explicitly set b
 
 ```typescript
 class PublicRouter extends BaseApiRouter {
-  override path = '/public';
-  override authentication = null;
-  
-  async routes() {
-    return [PublicEndpoint];
-  }
+	override path = '/public';
+	override authentication = null;
+
+	async routes() {
+		return [PublicEndpoint];
+	}
 }
 
 class AdminEndpoint extends BaseApiEndpoint {
-  override path = '/admin';
-  override authentication = new BearerAuthenticationScheme({
-    checkToken: async (token) =>
-      token === 'admin-token' ? { id: 'admin-user' } : false,
-  });
-  
-  async handle() {
-    return { admin: true };
-  }
+	override path = '/admin';
+	override authentication = new BearerAuthenticationScheme({
+		checkToken: async (token) =>
+			token === 'admin-token' ? { id: 'admin-user' } : false,
+	});
+
+	async handle() {
+		return { admin: true };
+	}
 }
 ```
 
@@ -107,21 +111,22 @@ Validates Bearer tokens from the `Authorization` header on **every request**. Us
 import { BearerAuthenticationScheme } from 'api-machine';
 
 const auth = new BearerAuthenticationScheme({
-  checkToken: async (token: string) => {
-    // Validate token (check database, JWT, etc.)
-    if (token !== 'valid-token') return false;
-    return { id: 'user-123' };
-  },
-  schemeName: 'BearerAuth',      // Optional: OpenAPI scheme name
-  bearerFormat: 'JWT',            // Optional: Token format
-  description: 'JWT Bearer Auth', // Optional: OpenAPI description
+	checkToken: async (token: string) => {
+		// Validate token (check database, JWT, etc.)
+		if (token !== 'valid-token') return false;
+		return { id: 'user-123' };
+	},
+	schemeName: 'BearerAuth', // Optional: OpenAPI scheme name
+	bearerFormat: 'JWT', // Optional: Token format
+	description: 'JWT Bearer Auth', // Optional: OpenAPI description
 });
 ```
 
 **How it works:**
+
 - Middleware runs for every incoming request
 - Extracts `Authorization: Bearer <token>` header
-- Validates token using `checkToken()` 
+- Validates token using `checkToken()`
 - Returns 401 Unauthorized if token missing or invalid
 - Sets `request.authenticated = true` on successful validation
 - If `checkToken()` returns a principal object, attaches it to `request.principal`
@@ -129,6 +134,7 @@ const auth = new BearerAuthenticationScheme({
 Return a trusted `{ id: string }` principal when routes use authorization. Return `false` to reject.
 
 **Architecture:**
+
 - Extends `InlineAuthenticationScheme` for stateless credential-based auth
 - `getCredentials()` - Extracts Bearer token from Authorization header on each request
 - `authenticate()` - Validates extracted token using `checkToken()` on each request
@@ -139,11 +145,11 @@ Apply authentication to all endpoints by default:
 
 ```typescript
 const server = new RestServer({
-  port: 4000,
-  authentication: new BearerAuthenticationScheme({
-    checkToken: async (token) =>
-      token === 'valid-token' ? await findPrincipalForToken(token) : false,
-  }),
+	port: 4000,
+	authentication: new BearerAuthenticationScheme({
+		checkToken: async (token) =>
+			token === 'valid-token' ? await findPrincipalForToken(token) : false,
+	}),
 });
 ```
 
@@ -157,15 +163,15 @@ Apply authentication to all endpoints in a router:
 
 ```typescript
 class SecureRouter extends BaseApiRouter {
-  override path = '/secure';
-  override authentication = new BearerAuthenticationScheme({
-    checkToken: async (token) =>
-      token === 'router-token' ? { id: 'router-user' } : false,
-  });
-  
-  async routes() {
-    return [Endpoint1, Endpoint2];  // Both require auth
-  }
+	override path = '/secure';
+	override authentication = new BearerAuthenticationScheme({
+		checkToken: async (token) =>
+			token === 'router-token' ? { id: 'router-user' } : false,
+	});
+
+	async routes() {
+		return [Endpoint1, Endpoint2]; // Both require auth
+	}
 }
 ```
 
@@ -175,16 +181,16 @@ Override parent authentication for specific endpoints:
 
 ```typescript
 class AdminEndpoint extends BaseApiEndpoint {
-  override path = '/admin';
-  override authentication = new BearerAuthenticationScheme({
-    checkToken: async (token) =>
-      token === 'admin-token' ? { id: 'admin-user' } : false,
-    schemeName: 'AdminAuth',
-  });
-  
-  async handle() {
-    return { admin: true };
-  }
+	override path = '/admin';
+	override authentication = new BearerAuthenticationScheme({
+		checkToken: async (token) =>
+			token === 'admin-token' ? { id: 'admin-user' } : false,
+		schemeName: 'AdminAuth',
+	});
+
+	async handle() {
+		return { admin: true };
+	}
 }
 ```
 
@@ -194,50 +200,50 @@ Configure an authorizer at the server and declare requirements on protected endp
 
 ```typescript
 import {
-  ApiRequest,
-  BaseApiEndpoint,
-  BaseApiRouter,
-  BearerAuthenticationScheme,
-  RestServer,
+	ApiRequest,
+	BaseApiEndpoint,
+	BaseApiRouter,
+	BearerAuthenticationScheme,
+	RestServer,
 } from 'api-machine';
 
 class ReportsEndpoint extends BaseApiEndpoint {
-  override path = '/reports';
-  override authorization = { action: 'read', resource: 'reports' };
+	override path = '/reports';
+	override authorization = { action: 'read', resource: 'reports' };
 
-  async handle(request: ApiRequest) {
-    return { principal: request.principal };
-  }
+	async handle(request: ApiRequest) {
+		return { principal: request.principal };
+	}
 }
 
 class ReportsRouter extends BaseApiRouter {
-  async routes() {
-    return [ReportsEndpoint];
-  }
+	async routes() {
+		return [ReportsEndpoint];
+	}
 }
 
 class ReportsServer extends RestServer {
-  override router = ReportsRouter;
+	override router = ReportsRouter;
 
-  constructor() {
-    super({
-      port: 4000,
-      authentication: new BearerAuthenticationScheme({
-        checkToken: async (token) =>
-          token === 'valid-token' ? { id: 'user-123' } : false,
-      }),
-      authorizer: {
-        async evaluate({ principal, action, resource }) {
-          return {
-            allowed:
-              principal.id === 'user-123' &&
-              action === 'read' &&
-              resource === 'reports',
-          };
-        },
-      },
-    });
-  }
+	constructor() {
+		super({
+			port: 4000,
+			authentication: new BearerAuthenticationScheme({
+				checkToken: async (token) =>
+					token === 'valid-token' ? { id: 'user-123' } : false,
+			}),
+			authorizer: {
+				async evaluate({ principal, action, resource }) {
+					return {
+						allowed:
+							principal.id === 'user-123' &&
+							action === 'read' &&
+							resource === 'reports',
+					};
+				},
+			},
+		});
+	}
 }
 
 const server = new ReportsServer();
@@ -250,6 +256,7 @@ Unauthenticated requests receive `401`; authenticated requests denied by the pol
 `InlineAuthenticationScheme` runs authentication inline **on every request**. Credentials are extracted from the request and validated immediately, without requiring a separate session object.
 
 **How it works:**
+
 1. Middleware runs for each incoming request
 2. `getCredentials(request)` extracts credentials from the request
 3. `authenticate({ credentials, request })` validates the credentials
@@ -257,10 +264,12 @@ Unauthenticated requests receive `401`; authenticated requests denied by the pol
 5. No session is created or stored
 
 **Key Methods:**
+
 - `getCredentials(request)` - Extract credentials from the request
 - `authenticate({ credentials, request })` - Validate the extracted credentials
 
 **Use cases:**
+
 - API key validation (fixed key in header)
 - JWT token validation (stateless bearer tokens)
 - Basic authentication (username/password in header)
@@ -271,6 +280,7 @@ Unauthenticated requests receive `401`; authenticated requests denied by the pol
 Authentication engines may also expose a protection policy that decides whether a credential attempt is allowed before credentials are verified.
 
 This is especially useful for:
+
 - brute-force prevention
 - temporary lockout after repeated failures
 - server-side cooldown windows tied to a specific credential or subject
@@ -279,8 +289,8 @@ The shared IAM contract defines:
 
 ```typescript
 interface AuthenticationProtectionResult {
-  allowed: boolean;
-  retryAfterSeconds?: number;
+	allowed: boolean;
+	retryAfterSeconds?: number;
 }
 ```
 
@@ -288,9 +298,9 @@ and the protection hooks:
 
 ```typescript
 interface AuthenticationProtection {
-  beforeAttempt(attempt): Promise<AuthenticationProtectionResult>;
-  onFailure(attempt): Promise<void>;
-  onSuccess(attempt): Promise<void>;
+	beforeAttempt(attempt): Promise<AuthenticationProtectionResult>;
+	onFailure(attempt): Promise<void>;
+	onSuccess(attempt): Promise<void>;
 }
 ```
 
@@ -310,39 +320,39 @@ import { InlineAuthenticationScheme, UnauthorizedError } from 'api-machine';
 import { ApiRequest } from 'api-machine';
 
 class ApiKeyScheme extends InlineAuthenticationScheme {
-  constructor(
-    private apiKey: string,
-    private principal: { id: string },
-  ) {
-    super();
-  }
-  
-  getSecurityScheme() {
-    return {
-      type: 'apiKey' as const,
-      in: 'header' as const,
-      name: 'X-API-Key',
-    };
-  }
-  
-  getCredentials(request: ApiRequest): unknown {
-    const key = request.headers['x-api-key'];
-    if (!key) {
-      throw new UnauthorizedError('API key is required');
-    }
-    return key;
-  }
-  
-  async authenticate(options: {
-    credentials: string;
-    request: ApiRequest;
-  }): Promise<{ id: string }> {
-    if (options.credentials !== this.apiKey) {
-      throw new UnauthorizedError('Invalid API key');
-    }
-  
-    return this.principal;
-  }
+	constructor(
+		private apiKey: string,
+		private principal: { id: string }
+	) {
+		super();
+	}
+
+	getSecurityScheme() {
+		return {
+			type: 'apiKey' as const,
+			in: 'header' as const,
+			name: 'X-API-Key',
+		};
+	}
+
+	getCredentials(request: ApiRequest): unknown {
+		const key = request.headers['x-api-key'];
+		if (!key) {
+			throw new UnauthorizedError('API key is required');
+		}
+		return key;
+	}
+
+	async authenticate(options: {
+		credentials: string;
+		request: ApiRequest;
+	}): Promise<{ id: string }> {
+		if (options.credentials !== this.apiKey) {
+			throw new UnauthorizedError('Invalid API key');
+		}
+
+		return this.principal;
+	}
 }
 ```
 
@@ -351,6 +361,7 @@ class ApiKeyScheme extends InlineAuthenticationScheme {
 `SessionAuthenticationScheme` manages stateful authentication. It provides an `AuthFlow` to **obtain a session**, and then verifies that session **on each request**.
 
 **How it works:**
+
 1. `getAuthFlow()` defines the multi-step authentication process (e.g., challenge → authorization → token exchange)
 2. User goes through the auth flow to obtain a session
 3. Session ID is stored (typically in cookies or request state)
@@ -358,91 +369,100 @@ class ApiKeyScheme extends InlineAuthenticationScheme {
 5. Middleware attaches the stored `session.principal`, if present, before the request continues. Authorization requires that trusted identity.
 
 **Key Methods:**
+
 - `getAuthFlow()` - Define the authentication flow steps used to obtain a session
 - `getAuthRouter(basePath?)` - Generate a router that automatically exposes all auth steps as API endpoints
 - `getMiddleware()` - Middleware that checks the session on each request (inherited)
 
 **Usage:**
+
 ```typescript
 // Create your session authentication scheme
 const oauth2 = new OAuth2Scheme();
 
 // Include in your main router
 class MainRouter extends BaseApiRouter {
-  async routes() {
-    return [
-      oauth2.getAuthRouter('/auth'), // Auth endpoints
-      SecureApiRouter,         // Protected API (uses oauth2 as authentication)
-      PublicRouter,            // Public endpoints
-    ];
-  }
+	async routes() {
+		return [
+			oauth2.getAuthRouter('/auth'), // Auth endpoints
+			SecureApiRouter, // Protected API (uses oauth2 as authentication)
+			PublicRouter, // Public endpoints
+		];
+	}
 }
 ```
 
 **Use cases:**
+
 - OAuth2 with authorization code flow
 - SAML-based authentication
 - Multi-step authentication requiring user interaction
 - Session-based systems where session state must be maintained
 
 ```typescript
-import { SessionAuthenticationScheme, AuthFlow, BaseApiEndpoint } from 'api-machine';
+import {
+	SessionAuthenticationScheme,
+	AuthFlow,
+	BaseApiEndpoint,
+} from 'api-machine';
 
 class OAuth2Scheme extends SessionAuthenticationScheme {
-  getSecurityScheme() {
-    return {
-      type: 'oauth2' as const,
-      flows: {
-        authorizationCode: {
-          authorizationUrl: 'http://localhost:4001/auth/challenge',
-          tokenUrl: 'http://localhost:4001/auth/token',
-          scopes: { 'read:data': 'Read data' },
-        },
-      },
-    };
-  }
-  
-  getAuthFlow(): AuthFlow {
-    return {
-      // Challenge step
-      challenge: class extends BaseApiEndpoint {
-        override path = '/challenge';
-        override description = 'Generate authorization challenge (PKCE)';
-        
-        override async handle() {
-          const challenge = generateChallenge();
-          return { challenge };
-        }
-      },
-      // Authorization step
-      authorization: class extends BaseApiEndpoint {
-        override path = '/authorize';
-        override description = 'User authorizes application at OAuth2 provider';
-        
-        override async handle(request) {
-          // User is redirected to provider, returns with authorization code
-          const code = request.query.code as string;
-          return { code };
-        }
-      },
-      // Token exchange step
-      tokenExchange: class extends BaseApiEndpoint {
-        override path = '/token';
-        override description = 'Exchange authorization code for access token and session';
-        
-        override async handle(request) {
-          const accessToken = await exchangeCodeForToken(request.body.code);
-          const session = await createSession(accessToken);
-          return { session };
-        }
-      },
-    };
-  }
+	getSecurityScheme() {
+		return {
+			type: 'oauth2' as const,
+			flows: {
+				authorizationCode: {
+					authorizationUrl: 'http://localhost:4001/auth/challenge',
+					tokenUrl: 'http://localhost:4001/auth/token',
+					scopes: { 'read:data': 'Read data' },
+				},
+			},
+		};
+	}
+
+	getAuthFlow(): AuthFlow {
+		return {
+			// Challenge step
+			challenge: class extends BaseApiEndpoint {
+				override path = '/challenge';
+				override description = 'Generate authorization challenge (PKCE)';
+
+				override async handle() {
+					const challenge = generateChallenge();
+					return { challenge };
+				}
+			},
+			// Authorization step
+			authorization: class extends BaseApiEndpoint {
+				override path = '/authorize';
+				override description = 'User authorizes application at OAuth2 provider';
+
+				override async handle(request) {
+					// User is redirected to provider, returns with authorization code
+					const code = request.query.code as string;
+					return { code };
+				}
+			},
+			// Token exchange step
+			tokenExchange: class extends BaseApiEndpoint {
+				override path = '/token';
+				override description =
+					'Exchange authorization code for access token and session';
+
+				override async handle(request) {
+					const accessToken = await exchangeCodeForToken(request.body.code);
+					const session = await createSession(accessToken);
+					return { session };
+				}
+			},
+		};
+	}
 }
 ```
 
 **Session Validation Flow:**
 After a session is obtained through the auth flow, each request:
+
 1. Extracts the session ID (from cookies, headers, etc.)
 2. Calls `checkSession()` to verify the session still exists
 3. Applies the session driver's validation policy. Expiry and principal revocation are application/driver responsibilities.
@@ -461,6 +481,7 @@ Call `sessionDriver.revokeSession({ sessionId })` when a session should no longe
 An `AuthFlow` is a named collection of `BaseApiEndpoint` classes representing the complete multi-step authentication process used to obtain a session.
 
 **BaseApiEndpoint** is the abstract class used for authentication flow steps, allowing each step to leverage endpoint features:
+
 - Request validation (body, query, params, headers via valsan)
 - Middleware support
 - Standardized error handling
@@ -469,28 +490,30 @@ An `AuthFlow` is a named collection of `BaseApiEndpoint` classes representing th
 See [src/authentication/auth-step.ts](../src/authentication/auth-step.ts) and [src/authentication/auth-flow.ts](../src/authentication/auth-flow.ts) for type definitions.
 
 **Typical step responsibilities:**
+
 - `challenge` - Generate a random challenge or nonce (e.g., PKCE code challenge)
 - `authorization` - Handle user interaction (redirect to OAuth provider, login form, etc.)
 - `tokenExchange` - Exchange credentials for tokens and create a session
 
 **Step example with validation:**
+
 ```typescript
 class TokenExchangeStep extends BaseApiEndpoint {
-  override path = '/token';
-  override description = 'Exchange code for tokens';
-  
-  // Define request validation just like endpoints
-  override body = new ObjectValSan({
-    schema: {
-      code: new StringValidator(),
-      grantType: new StringValidator(),
-    }
-  });
-  
-  override async handle(request) {
-    // request.body is validated
-    return { accessToken: 'token123' };
-  }
+	override path = '/token';
+	override description = 'Exchange code for tokens';
+
+	// Define request validation just like endpoints
+	override body = new ObjectValSan({
+		schema: {
+			code: new StringValidator(),
+			grantType: new StringValidator(),
+		},
+	});
+
+	override async handle(request) {
+		// request.body is validated
+		return { accessToken: 'token123' };
+	}
 }
 ```
 
@@ -500,15 +523,16 @@ Make routes explicitly public by setting `authentication = null`:
 
 ```typescript
 class PublicEndpoint extends BaseApiEndpoint {
-  override path = '/public';
-  override authentication = null;  // No authentication required
-  override authorization = null;   // No inherited policy requirement
-  
-  async handle() {
-    return { public: true };
-  }
+	override path = '/public';
+	override authentication = null; // No authentication required
+	override authorization = null; // No inherited policy requirement
+
+	async handle() {
+		return { public: true };
+	}
 }
 ```
+
 Note: Set both `authentication` and `authorization` to null if you would like to override both. Clearing authentication alone does not clear an inherited authorization requirement.
 
 ## Custom Authentication Schemes
@@ -522,37 +546,38 @@ import { InlineAuthenticationScheme, UnauthorizedError } from 'api-machine';
 import { ApiRequest } from 'api-machine';
 
 class CustomKeyScheme extends InlineAuthenticationScheme {
-  getSecurityScheme() {
-    return {
-      type: 'apiKey' as const,
-      in: 'header' as const,
-      name: 'X-Custom-Key',
-    };
-  }
-  
-  getCredentials(request: ApiRequest): unknown {
-    return request.headers['x-custom-key'];
-  }
-  
-  async authenticate(options: {
-    credentials: string;
-    request: ApiRequest;
-  }): Promise<{ id: string }> {
-    if (!await this.validateKey(options.credentials)) {
-      throw new UnauthorizedError('Invalid key');
-    }
+	getSecurityScheme() {
+		return {
+			type: 'apiKey' as const,
+			in: 'header' as const,
+			name: 'X-Custom-Key',
+		};
+	}
 
-    return { id: 'demo-api-client' };
-  }
-  
-  private async validateKey(key: string): Promise<boolean> {
-    // Your validation logic
-    return key === 'valid-key';
-  }
+	getCredentials(request: ApiRequest): unknown {
+		return request.headers['x-custom-key'];
+	}
+
+	async authenticate(options: {
+		credentials: string;
+		request: ApiRequest;
+	}): Promise<{ id: string }> {
+		if (!(await this.validateKey(options.credentials))) {
+			throw new UnauthorizedError('Invalid key');
+		}
+
+		return { id: 'demo-api-client' };
+	}
+
+	private async validateKey(key: string): Promise<boolean> {
+		// Your validation logic
+		return key === 'valid-key';
+	}
 }
 ```
 
 **Required Methods:**
+
 - `getSecurityScheme()`: Returns OpenAPI SecuritySchemeObject
 - `getMiddleware()`: Returns Express middleware function (inherited)
 - `getSecurityRequirement()`: Optional, returns OpenAPI SecurityRequirementObject
@@ -576,10 +601,10 @@ Authentication schemes automatically generate OpenAPI security definitions:
 
 ```typescript
 const bearerAuth = new BearerAuthenticationScheme({
-  checkToken: async (token) =>
-    token === 'valid-token' ? await findPrincipalForToken(token) : false,
-  schemeName: 'BearerAuth',
-  description: 'JWT Bearer Authentication',
+	checkToken: async (token) =>
+		token === 'valid-token' ? await findPrincipalForToken(token) : false,
+	schemeName: 'BearerAuth',
+	description: 'JWT Bearer Authentication',
 });
 
 const oauth2Auth = new OAuth2Scheme();

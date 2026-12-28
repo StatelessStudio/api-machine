@@ -58,7 +58,7 @@ class MyRouter extends BaseApiRouter {
 	override path = '/api';
 
 	override async routes() {
-		return [HelloEndpoint, /* UsersRouter */];
+		return [HelloEndpoint /* UsersRouter, AnotherRouter */];
 	}
 }
 ```
@@ -72,8 +72,8 @@ class MyApiServer extends RestServer {
 
 const server = new MyApiServer({
 	port: 4000,
-	swaggerEnabled: process.env?.NODE_ENV === 'development'
-})
+	swaggerEnabled: process.env?.NODE_ENV === 'development',
+});
 ```
 
 ### Swagger
@@ -103,10 +103,10 @@ The [`examples/`](examples/) directory contains comprehensive examples:
 
 ```typescript
 const server = new MyApiServer({
-  port: 8080,
-  maxPayloadSizeMB: 20,
-  maxUrlEncodedSizeMB: 2,
-  log: myCustomLogger
+	port: 8080,
+	maxPayloadSizeMB: 20,
+	maxUrlEncodedSizeMB: 2,
+	log: myCustomLogger,
 });
 ```
 
@@ -118,7 +118,7 @@ api-machine provides convenience classes for each HTTP method with appropriate d
 // GET endpoint (200 OK by default)
 class GetUsersEndpoint extends GetEndpoint {
 	override path = '/users';
-	
+
 	async handle(request, response) {
 		return [{ id: 1, name: 'John' }];
 	}
@@ -127,11 +127,11 @@ class GetUsersEndpoint extends GetEndpoint {
 // POST endpoint
 class CreateUserEndpoint extends PostEndpoint {
 	override path = '/users';
-	
+
 	async handle(request, response) {
 		const newUser = {
 			id: Date.now(),
-			name: request.body.name
+			name: request.body.name,
 		};
 
 		return newUser;
@@ -141,7 +141,7 @@ class CreateUserEndpoint extends PostEndpoint {
 // PUT endpoint
 class UpdateUserEndpoint extends PutEndpoint {
 	override path = '/users/:id';
-	
+
 	async handle(request, response) {
 		const id = parseInt(request.params['id'], 10);
 
@@ -153,7 +153,7 @@ class UpdateUserEndpoint extends PutEndpoint {
 // PATCH endpoint
 class PatchUserEndpoint extends PatchEndpoint {
 	override path = '/users/:id';
-	
+
 	async handle(request, response) {
 		const id = parseInt(request.params['id'], 10);
 
@@ -165,7 +165,7 @@ class PatchUserEndpoint extends PatchEndpoint {
 // DELETE endpoint (204 No Content by default)
 class DeleteUserEndpoint extends DeleteEndpoint {
 	override path = '/users/:id';
-	
+
 	async handle(request, response) {
 		const id = parseInt(request.params['id'], 10);
 
@@ -190,23 +190,24 @@ import { NotFoundError, BadRequestError, UnauthorizedError } from 'api-machine';
 
 class GetUserEndpoint extends GetEndpoint {
 	override path = '/users/:id';
-	
+
 	async handle(request, response) {
 		const id = parseInt(request.params['id'], 10);
 		const user = await findUser(id);
-		
+
 		if (!user) {
 			throw new NotFoundError('User not found', {
-				details: { userId: id }
+				details: { userId: id },
 			});
 		}
-		
+
 		return user;
 	}
 }
 ```
 
 **Key Features:**
+
 - Built-in error classes covering HTTP status codes 400-451
 - Automatic JSON error responses with timestamps
 - Support for custom headers (e.g., `WWW-Authenticate`, `Retry-After`)
@@ -214,8 +215,9 @@ class GetUserEndpoint extends GetEndpoint {
 - User-provided headers override defaults
 
 **Common Error Classes:**
+
 - `BadRequestError` (400)
-- `UnauthorizedError` (401) 
+- `UnauthorizedError` (401)
 - `ForbiddenError` (403)
 - `NotFoundError` (404)
 - `ConflictError` (409)
@@ -239,7 +241,7 @@ class CreateUserEndpoint extends PostEndpoint {
 		schema: {
 			name: new NameValSan(),
 			email: new EmailValidator(),
-		}
+		},
 	});
 
 	async handle(request, response) {
@@ -260,18 +262,19 @@ api-machine provides a declarative authentication system with cascading support 
 
 ```typescript
 class SecureRouter extends BaseApiRouter {
-  override path = '/api';
-  override authentication = new BearerAuthenticationScheme({
-    checkToken: async (token: string) => await validateToken(token),
-  });
-  
-  async routes() {
-    return [ProtectedEndpoint];
-  }
+	override path = '/api';
+	override authentication = new BearerAuthenticationScheme({
+		checkToken: async (token: string) => await validateToken(token),
+	});
+
+	async routes() {
+		return [ProtectedEndpoint];
+	}
 }
 ```
 
 **Key Features:**
+
 - **Cascading authentication** - Server → Router → Endpoint priority
 - **Bearer token support** - Built-in Bearer authentication scheme
 - **OpenAPI integration** - Automatic security scheme generation

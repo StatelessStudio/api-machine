@@ -16,10 +16,10 @@ import { BaseApiRouter, HealthCheckEndpoint } from 'api-machine';
 
 class MyRouter extends BaseApiRouter {
 	override path = '/api';
-	
+
 	async routes() {
 		return [
-			HealthCheckEndpoint,  // Available at GET /api/health
+			HealthCheckEndpoint, // Available at GET /api/health
 			// ... other endpoints
 		];
 	}
@@ -38,6 +38,7 @@ class MyRouter extends BaseApiRouter {
 ```
 
 **Response Fields:**
+
 - `status`: Always "ok" when the server is responding
 - `timestamp`: Current time in ISO 8601 format
 - `uptime`: Process uptime in seconds
@@ -51,7 +52,7 @@ Override the path to use a different endpoint URL:
 
 ```typescript
 class MyHealthCheck extends HealthCheckEndpoint {
-	override path = '/status';  // Available at GET /api/status
+	override path = '/status'; // Available at GET /api/status
 }
 ```
 
@@ -64,11 +65,11 @@ import { HealthCheckEndpoint, ApiRequest, ApiResponse } from 'api-machine';
 
 class ExtendedHealthCheck extends HealthCheckEndpoint {
 	override path = '/health';
-	
+
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	async handle(_request: ApiRequest, _response: ApiResponse) {
 		const baseHealth = await super.handle(_request, _response);
-		
+
 		return {
 			...baseHealth,
 			version: '1.0.0',
@@ -76,12 +77,12 @@ class ExtendedHealthCheck extends HealthCheckEndpoint {
 			cache: await this.checkCache(),
 		};
 	}
-	
+
 	private async checkDatabase(): Promise<string> {
 		// Check database connection
 		return 'connected';
 	}
-	
+
 	private async checkCache(): Promise<string> {
 		// Check cache connection
 		return 'connected';
@@ -96,19 +97,19 @@ Replace the entire response with your own health check logic:
 ```typescript
 class CustomHealthCheck extends HealthCheckEndpoint {
 	override path = '/health';
-	
+
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	async handle(_request: ApiRequest, response: ApiResponse) {
 		const isHealthy = await this.performHealthChecks();
-		
+
 		if (!isHealthy) {
-			response.status(503);  // Service Unavailable
+			response.status(503); // Service Unavailable
 			return {
 				status: 'unhealthy',
 				timestamp: new Date().toISOString(),
 			};
 		}
-		
+
 		return {
 			status: 'healthy',
 			timestamp: new Date().toISOString(),
@@ -119,7 +120,7 @@ class CustomHealthCheck extends HealthCheckEndpoint {
 			},
 		};
 	}
-	
+
 	private async performHealthChecks(): Promise<boolean> {
 		// Implement your health check logic
 		return true;
@@ -191,16 +192,16 @@ check_http -H localhost -p 3000 -u /api/health -s "ok"
 ```typescript
 class HealthRouter extends BaseApiRouter {
 	override path = '/';
-	
+
 	async routes() {
 		return [
 			// Basic health check
-			HealthCheckEndpoint,  // GET /health
-			
+			HealthCheckEndpoint, // GET /health
+
 			// Detailed health with dependencies
 			class extends HealthCheckEndpoint {
 				override path = '/health/detailed';
-				
+
 				// eslint-disable-next-line @typescript-eslint/no-unused-vars
 				async handle(_request: ApiRequest, _response: ApiResponse) {
 					return {
@@ -216,31 +217,31 @@ class HealthRouter extends BaseApiRouter {
 					};
 				}
 			},
-			
+
 			// Liveness probe (is the service running?)
 			class extends HealthCheckEndpoint {
 				override path = '/health/live';
 			},
-			
+
 			// Readiness probe (is the service ready to accept traffic?)
 			class extends HealthCheckEndpoint {
 				override path = '/health/ready';
-				
+
 				// eslint-disable-next-line @typescript-eslint/no-unused-vars
 				async handle(_request: ApiRequest, response: ApiResponse) {
 					const isReady = await this.checkReadiness();
-					
+
 					if (!isReady) {
 						response.status(503);
 						return { status: 'not ready' };
 					}
-					
+
 					return {
 						status: 'ready',
 						timestamp: new Date().toISOString(),
 					};
 				}
-				
+
 				private async checkReadiness(): Promise<boolean> {
 					// Check if dependencies are ready
 					return true;

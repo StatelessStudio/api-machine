@@ -11,7 +11,7 @@ import { NameValSan } from './name-valsan';
 export class CreateUserEndpoint extends PostEndpoint {
 	override path = '/';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override bodyExample = {
 		name: 'John Doe',

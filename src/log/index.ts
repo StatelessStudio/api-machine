@@ -1,1 +1,1 @@
-export { LogInterface } from './log-interface';
+export { type LogInterface } from './log-interface';

@@ -13,7 +13,7 @@ import { NameValSan } from './name-valsan';
 export class GetUserEndpoint extends GetEndpoint {
 	override path = '/:id';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override responseExample = {
 		id: 1,

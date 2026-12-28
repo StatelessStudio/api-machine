@@ -10,8 +10,8 @@ See the Example and reference section below: [View the runnable example](#exampl
 
 ```ts
 export const server = new YourRestServer({
-  port: 5050,
-  swaggerEnabled: true,
+	port: 5050,
+	swaggerEnabled: true,
 });
 ```
 
@@ -63,9 +63,11 @@ If you rely on Valsan validators in your endpoints, the self-documenting feature
 ## Example
 
 ### Run the example
+
 `npm run script openapi`
 
 ### View example code
+
 `test/spec/api/openapi-server.ts` — this file shows a `RestServer` with self-documenting Swagger.
 
 ## Customization

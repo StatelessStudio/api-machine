@@ -17,8 +17,8 @@ export abstract class RestServer {
 	public description = 'REST API Server';
 	public version = '';
 
-	public router: ApiRouter;
-	public routerInstance: BaseApiRouter;
+	public abstract router: ApiRouter;
+	public routerInstance!: BaseApiRouter;
 
 	/**
 	 * Dependency container for the server
@@ -34,8 +34,8 @@ export abstract class RestServer {
 	public authorizer?: RestServerOptions['authorizer'];
 	public requireAuthentication: boolean;
 
-	protected app: express.Express;
-	protected listener: http.Server;
+	protected app!: express.Express;
+	protected listener!: http.Server;
 	protected log: LogInterface;
 
 	constructor(options: Partial<RestServerOptions>) {
@@ -171,8 +171,7 @@ export abstract class RestServer {
 				// Strict-Transport-Security (HSTS)
 				if (this.securityHeaders.hsts) {
 					const hstsValue =
-						`max-age=${this.securityHeaders.hsts}; ` +
-						'includeSubDomains';
+						`max-age=${this.securityHeaders.hsts}; ` + 'includeSubDomains';
 					response.setHeader('Strict-Transport-Security', hstsValue);
 				}
 
@@ -208,7 +207,7 @@ export abstract class RestServer {
 		this.app.use(
 			(
 				error: string | Error,
-				// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 				request: express.Request,
 				response: express.Response,
 				// eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -236,8 +235,7 @@ export abstract class RestServer {
 					let statusCode = 500;
 
 					if ('statusCode' in error) {
-						statusCode = (error as { statusCode: number })
-							.statusCode;
+						statusCode = (error as { statusCode: number }).statusCode;
 					}
 
 					return response.status(statusCode).json(<ErrorResponse>{

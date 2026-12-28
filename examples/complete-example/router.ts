@@ -1,6 +1,5 @@
 import { BaseApiRouter, HealthCheckEndpoint } from '../../src/index';
 import { UsersRouter } from './users/users-router';
-// eslint-disable-next-line max-len
 import { ExpressFeaturesRouter } from './express-features/express-features-router';
 import { BearerAuthRouter } from './auth/inline-auth';
 import { OAuth2Router } from './auth/session-auth';

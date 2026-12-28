@@ -44,9 +44,8 @@ export async function validateRequest(
 		}
 
 		if (part === 'headers' && 'options' in sanitizer) {
-			(
-				sanitizer.options as ObjectValSanOptions
-			).allowAdditionalProperties = true;
+			(sanitizer.options as ObjectValSanOptions).allowAdditionalProperties =
+				true;
 		}
 
 		const sanitized = await runSanitizer(sanitizer, request[part]);

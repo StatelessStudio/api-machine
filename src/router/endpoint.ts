@@ -3,6 +3,7 @@ import {
 	Response as ExpressResponse,
 	NextFunction as ExpressNextFunction,
 } from 'express';
+import { Buffer } from 'buffer';
 
 import { ObjectSanitizer } from 'valsan/object-sanitizer';
 
@@ -26,10 +27,7 @@ export type ApiNextFunction = ExpressNextFunction;
 type ApiResponseObject = { [key: string]: any };
 
 export type ApiResponseData =
-	| string
-	| Buffer
-	| ApiResponseObject
-	| ApiResponseObject[];
+	string | Buffer | ApiResponseObject | ApiResponseObject[];
 
 export enum EndpointMethod {
 	GET = 'get',
@@ -118,7 +116,9 @@ export abstract class BaseApiEndpoint extends BaseApiRoute {
 					const principal = request.principal;
 					if (!principal) {
 						this.logAuthorization(
-							'warn', 'authorization.missing-principal', request
+							'warn',
+							'authorization.missing-principal',
+							request
 						);
 						throw new UnauthorizedError(
 							'An authenticated principal is required'
@@ -133,28 +133,24 @@ export abstract class BaseApiEndpoint extends BaseApiRoute {
 						});
 					}
 					catch (error) {
-						this.logAuthorization(
-							'error', 'authorization.error', request,
-							{ ...authorization, error }
-						);
+						this.logAuthorization('error', 'authorization.error', request, {
+							...authorization,
+							error,
+						});
 						throw error;
 					}
 
 					if (!result.allowed) {
-						this.logAuthorization(
-							'warn', 'authorization.denied', request,
-							{ ...authorization, reason: result.reason }
-						);
-						throw new ForbiddenError(
-							result.reason || 'Authorization denied'
-						);
+						this.logAuthorization('warn', 'authorization.denied', request, {
+							...authorization,
+							reason: result.reason,
+						});
+						throw new ForbiddenError(result.reason || 'Authorization denied');
 					}
 
-					this.logAuthorization(
-						'info', 'authorization.allowed', request, {
-							...authorization,
-						}
-					);
+					this.logAuthorization('info', 'authorization.allowed', request, {
+						...authorization,
+					});
 					return next();
 				}
 			);

@@ -7,19 +7,19 @@ export { HTTPError } from './http-error';
 export { BadRequestError } from './400-bad-request-error';
 export {
 	UnauthorizedError,
-	UnauthorizedErrorOptions,
+	type UnauthorizedErrorOptions,
 } from './401-unauthorized-error';
 export { PaymentRequiredError } from './402-payment-required-error';
 export { ForbiddenError } from './403-forbidden-error';
 export { NotFoundError } from './404-not-found-error';
 export {
 	MethodNotAllowedError,
-	MethodNotAllowedErrorOptions,
+	type MethodNotAllowedErrorOptions,
 } from './405-method-not-allowed-error';
 export { NotAcceptableError } from './406-not-acceptable-error';
 export {
 	ProxyAuthenticationRequiredError,
-	ProxyAuthenticationRequiredErrorOptions,
+	type ProxyAuthenticationRequiredErrorOptions,
 } from './407-proxy-authentication-required-error';
 export { RequestTimeoutError } from './408-request-timeout-error';
 export { ConflictError } from './409-conflict-error';
@@ -30,11 +30,11 @@ export { PayloadTooLargeError } from './413-payload-too-large-error';
 export { URITooLongError } from './414-uri-too-long-error';
 export {
 	UnsupportedMediaTypeError,
-	UnsupportedMediaTypeErrorOptions,
+	type UnsupportedMediaTypeErrorOptions,
 } from './415-unsupported-media-type-error';
 export {
 	RangeNotSatisfiableError,
-	RangeNotSatisfiableErrorOptions,
+	type RangeNotSatisfiableErrorOptions,
 } from './416-range-not-satisfiable-error';
 export { ExpectationFailedError } from './417-expectation-failed-error';
 export { ImATeapotError } from './418-im-a-teapot-error';
@@ -45,12 +45,12 @@ export { FailedDependencyError } from './424-failed-dependency-error';
 export { TooEarlyError } from './425-too-early-error';
 export {
 	UpgradeRequiredError,
-	UpgradeRequiredErrorOptions,
+	type UpgradeRequiredErrorOptions,
 } from './426-upgrade-required-error';
 export { PreconditionRequiredError } from './428-precondition-required-error';
 export {
 	TooManyRequestsError,
-	TooManyRequestsErrorOptions,
+	type TooManyRequestsErrorOptions,
 } from './429-too-many-requests-error';
 export { RequestHeaderFieldsTooLargeError } from './431-request-header-fields-too-large-error';
 export { UnavailableForLegalReasonsError } from './451-unavailable-for-legal-reasons-error';
