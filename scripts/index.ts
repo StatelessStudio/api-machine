@@ -4,12 +4,20 @@ if (process.argv.length < 3) {
 }
 
 console.log('Running script', process.argv[2]);
-/* eslint-disable-next-line @typescript-eslint/no-var-requires */
-const run = require('./' + process.argv[2]);
 
-run.default()
-	.then(() => {
-		process.exit(0);
+const run = import('./' + process.argv[2]);
+
+run
+	.then((module) => {
+		module
+			.default()
+			.then(() => {
+				process.exit(0);
+			})
+			.catch((err: string | Error) => {
+				console.error(err);
+				process.exit(1);
+			});
 	})
 	.catch((err: string | Error) => {
 		console.error(err);
