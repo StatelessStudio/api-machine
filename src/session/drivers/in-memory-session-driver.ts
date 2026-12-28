@@ -10,14 +10,14 @@ export class InMemorySessionDriver extends SessionDriver {
 	/**
 	 * Register a session
 	 */
-	public createSession(session: Session): void {
+	override createSession(session: Session): void {
 		this.sessions.set(session.id, session);
 	}
 
 	/**
 	 * Clear all sessions
 	 */
-	public clear(): void {
+	override clear(): void {
 		this.sessions.clear();
 	}
 
@@ -28,7 +28,7 @@ export class InMemorySessionDriver extends SessionDriver {
 		return this.sessions.size;
 	}
 
-	async getSession(request: SessionRequest): Promise<Session> {
+	override async getSession(request: SessionRequest): Promise<Session> {
 		const sessionId = request.sessionId || 'default-session';
 		const session = this.sessions.get(sessionId) || {
 			id: sessionId,
@@ -37,7 +37,7 @@ export class InMemorySessionDriver extends SessionDriver {
 		return session;
 	}
 
-	async checkSession(request: SessionRequest): Promise<void> {
+	override async checkSession(request: SessionRequest): Promise<void> {
 		const sessionId = request.sessionId;
 		if (!sessionId) {
 			throw new Error('No session ID provided');
@@ -46,5 +46,14 @@ export class InMemorySessionDriver extends SessionDriver {
 		if (!this.sessions.has(sessionId)) {
 			throw new Error('Session not found');
 		}
+	}
+
+	override async revokeSession(request: SessionRequest): Promise<void> {
+		const sessionId = request.sessionId;
+		if (!sessionId) {
+			throw new Error('No session ID provided');
+		}
+
+		this.sessions.delete(sessionId);
 	}
 }

@@ -163,6 +163,34 @@ describe('SessionAuthenticationScheme', () => {
 			expect(next).toHaveBeenCalled();
 		});
 
+		it('rejects a revoked session on subsequent requests', async () => {
+			const driver = new TestableSessionDriver();
+			const scheme = new TestSessionScheme({ sessionDriver: driver });
+			const principal = { id: 'principal-123' };
+			driver.createSession({ id: 'session-123', principal });
+
+			const middleware = scheme.getMiddleware();
+			const initialNext = jasmine.createSpy('initialNext');
+			const revokedNext = jasmine.createSpy('revokedNext');
+			const request = () => ({
+				headers: { cookie: 'sessionId=session-123' },
+			} as AnyRequest);
+
+			await middleware(request(), {} as AnyResponse, initialNext);
+			expect(initialNext).toHaveBeenCalled();
+
+			await driver.revokeSession({ sessionId: 'session-123' });
+
+			const revokedRequest = request();
+			await expectAsync(
+				middleware(revokedRequest, {} as AnyResponse, revokedNext)
+			).toBeRejectedWithError(UnauthorizedError, 'Session not found');
+
+			expect(revokedRequest.authenticated).toBeUndefined();
+			expect(revokedRequest.principal).toBeUndefined();
+			expect(revokedNext).not.toHaveBeenCalled();
+		});
+
 		it('rejects session cookies without an ID', async () => {
 			const scheme = new TestSessionScheme();
 			const driver = new TestableSessionDriver();
@@ -408,6 +436,32 @@ describe('SessionAuthenticationScheme', () => {
 		});
 	});
 
+	describe('SessionDriver', () => {
+		it('defaults revocation to a no-op for existing drivers', async () => {
+			class LegacySessionDriver extends SessionDriver {
+				override createSession(_session: Session): void {}
+				override clear(): void {}
+
+				override async getSession(): Promise<Session> {
+					return { id: 'session' };
+				}
+
+				override async checkSession(): Promise<void> {}
+			}
+
+			const driver = new LegacySessionDriver();
+			const clear = spyOn(driver, 'clear');
+
+			await expectAsync(
+				driver.revokeSession({ sessionId: 'session' })
+			).toBeResolvedTo(undefined);
+			await expectAsync(driver.revokeSession({})).toBeResolvedTo(
+				undefined
+			);
+			expect(clear).not.toHaveBeenCalled();
+		});
+	});
+
 	describe('InMemorySessionDriver', () => {
 		describe('createSession()', () => {
 			it('should register sessions', () => {
@@ -551,6 +605,68 @@ describe('SessionAuthenticationScheme', () => {
 					);
 				}
 			});
+		});
+
+		describe('revokeSession()', () => {
+			it('removes only the requested session', async () => {
+				const driver = new InMemorySessionDriver();
+				const session: Session = {
+					id: 'revoked',
+					principal: { id: 'principal' },
+				};
+				const otherSession: Session = { id: 'other' };
+				driver.createSession(session);
+				driver.createSession(otherSession);
+
+				await expectAsync(
+					driver.revokeSession({ sessionId: session.id })
+				).toBeResolvedTo(undefined);
+
+				expect(driver.getSessionCount()).toBe(1);
+				await expectAsync(
+					driver.checkSession({ sessionId: session.id })
+				).toBeRejectedWithError('Session not found');
+				expect(await driver.getSession({ sessionId: session.id }))
+					.toEqual({ id: session.id });
+				await expectAsync(
+					driver.checkSession({ sessionId: otherSession.id })
+				).toBeResolvedTo(undefined);
+				expect(await driver.getSession({ sessionId: otherSession.id }))
+					.toBe(otherSession);
+			});
+
+			it('succeeds for unknown or already revoked IDs', async () => {
+				const driver = new InMemorySessionDriver();
+				driver.createSession({ id: 'session' });
+
+				await expectAsync(
+					driver.revokeSession({ sessionId: 'unknown' })
+				).toBeResolvedTo(undefined);
+				await expectAsync(
+					driver.revokeSession({ sessionId: 'session' })
+				).toBeResolvedTo(undefined);
+				await expectAsync(
+					driver.revokeSession({ sessionId: 'session' })
+				).toBeResolvedTo(undefined);
+
+				expect(driver.getSessionCount()).toBe(0);
+			});
+
+			it('rejects missing and empty IDs without removing default',
+				async () => {
+					const driver = new InMemorySessionDriver();
+					const session: Session = { id: 'default-session' };
+					driver.createSession(session);
+
+					await expectAsync(driver.revokeSession({}))
+						.toBeRejectedWithError('No session ID provided');
+					await expectAsync(driver.revokeSession({ sessionId: '' }))
+						.toBeRejectedWithError('No session ID provided');
+
+					expect(driver.getSessionCount()).toBe(1);
+					expect(await driver.getSession({})).toBe(session);
+				}
+			);
 		});
 	});
 
