@@ -454,7 +454,7 @@ Create sessions from the principal returned by trusted authentication:
 sessionDriver.createSession({ id: sessionId, principal });
 ```
 
-The built-in `InMemorySessionDriver` is demonstration-only: it checks existence, not expiry or principal deactivation. Its cookie lifetime is not server-side revocation. Use a production session driver with an explicit lifecycle policy.
+Call `sessionDriver.revokeSession({ sessionId })` when a session should no longer be accepted. The base `SessionDriver` provides a no-op implementation for compatibility and stateless implementations; custom drivers should override it when revocation is required. The built-in `InMemorySessionDriver` removes only the specified session, succeeds for unknown or already-revoked IDs, and rejects missing or empty IDs. It is demonstration-only: it checks existence, not expiry or principal deactivation. Its cookie lifetime is not server-side revocation. Use a production session driver with an explicit lifecycle policy.
 
 ## AuthFlow & BaseApiEndpoint
 
