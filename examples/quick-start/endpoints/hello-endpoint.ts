@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, BaseApiEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, BaseApiEndpoint } from '@/index';
 
 /**
  * Quick Start Example - Hello Endpoint
@@ -9,7 +9,7 @@ import { ApiRequest, ApiResponse, BaseApiEndpoint } from '../../../src/index';
 export class HelloEndpoint extends BaseApiEndpoint {
 	override path = '/hello';
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(_request: ApiRequest, _response: ApiResponse) {
 		return { message: 'Hello, World!' };
 	}
 }

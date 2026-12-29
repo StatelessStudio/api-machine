@@ -14,11 +14,11 @@ export const AUTHORIZATION_REQUIREMENT_KEY =
 	'api-machine.authorization-requirement';
 
 export abstract class BaseApiRoute {
-	public path: string;
-	public fullPath: string;
-	public name: string;
+	public path: string = '';
+	public fullPath!: string;
+	public name!: string;
 	public description?: string;
-	public routeType: 'router' | 'endpoint';
+	public abstract routeType: 'router' | 'endpoint';
 
 	/**
 	 * Dependency container for this route
@@ -43,7 +43,6 @@ export abstract class BaseApiRoute {
 	 * Parent route in the hierarchy (used for authentication cascading)
 	 * @internal
 	 */
-	// eslint-disable-next-line no-use-before-define
 	public parentRoute?: BaseApiRoute;
 
 	public async register(
@@ -96,11 +95,8 @@ export abstract class BaseApiRoute {
 	 * Implements cascading logic: endpoint → router → server
 	 * @returns The authentication scheme to use, or undefined if public
 	 */
-	public getEffectiveAuthentication():
-		AuthenticationScheme | undefined | null {
-		return this.container.get<AuthenticationScheme | null>(
-			AUTHENTICATION_KEY
-		);
+	public getEffectiveAuthentication(): AuthenticationScheme | undefined | null {
+		return this.container.get<AuthenticationScheme | null>(AUTHENTICATION_KEY);
 	}
 
 	public getEffectiveAuthorizationService():

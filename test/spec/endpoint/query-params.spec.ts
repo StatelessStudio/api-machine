@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { env } from '../../env';
 
 describe('QueryParamsEndpoint', function () {
@@ -21,9 +21,7 @@ describe('QueryParamsEndpoint', function () {
 		});
 
 		it('should parse multiple query parameters', async function () {
-			const response = await fetch(
-				`${baseUrl}/search?q=node&page=2&limit=20`
-			);
+			const response = await fetch(`${baseUrl}/search?q=node&page=2&limit=20`);
 			expect(response.status).toBe(200);
 
 			const data = (await response.json()) as {
@@ -96,9 +94,7 @@ describe('QueryParamsEndpoint', function () {
 		});
 
 		it('should handle numeric string params correctly', async function () {
-			const response = await fetch(
-				`${baseUrl}/search?q=123&page=3&limit=15`
-			);
+			const response = await fetch(`${baseUrl}/search?q=123&page=3&limit=15`);
 			expect(response.status).toBe(200);
 
 			const data = (await response.json()) as {
@@ -173,9 +169,7 @@ describe('QueryParamsEndpoint', function () {
 		});
 
 		it('should handle large page numbers', async function () {
-			const response = await fetch(
-				`${baseUrl}/search?page=999&limit=100`
-			);
+			const response = await fetch(`${baseUrl}/search?page=999&limit=100`);
 			expect(response.status).toBe(200);
 
 			const data = (await response.json()) as {

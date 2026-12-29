@@ -3,7 +3,7 @@ import {
 	ApiResponse,
 	DeleteEndpoint,
 	NotFoundError,
-} from '../../../src/index';
+} from '@/index';
 import { UsersRepository } from './users-repository';
 
 /**
@@ -14,13 +14,13 @@ import { UsersRepository } from './users-repository';
 export class DeleteUserEndpoint extends DeleteEndpoint {
 	override path = '/:id';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override inject(): void {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		const userId = parseInt(request.params['id'] as string, 10);
 		const user = this.usersRepo.getById(userId);
 

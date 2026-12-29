@@ -6,10 +6,7 @@ import { HttpErrorOptions } from '../error-options';
  * The server does not meet one of the preconditions specified by the client
  */
 export class PreconditionFailedError extends HTTPError {
-	constructor(
-		message = 'Precondition Failed',
-		options: HttpErrorOptions = {}
-	) {
+	constructor(message = 'Precondition Failed', options: HttpErrorOptions = {}) {
 		super(message, options);
 	}
 

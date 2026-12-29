@@ -1,8 +1,7 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { env } from '../../env';
 import { NoPathServer } from './endpoint-routing.server';
 import { OpenAPIObject } from 'auto-oas';
-jasmine.DEFAULT_TIMEOUT_INTERVAL = 9999999;
 
 describe('Endpoint Routing', function () {
 	const baseUrl = env.API_URL + '/routing';
@@ -64,9 +63,7 @@ describe('Endpoint Routing', function () {
 		});
 
 		it('should handle multiple query parameters', async function () {
-			const response = await fetch(
-				`${baseUrl}/search?q=test&page=2&limit=10`
-			);
+			const response = await fetch(`${baseUrl}/search?q=test&page=2&limit=10`);
 			expect(response.status).toBe(200);
 
 			const data = (await response.json()) as {
@@ -162,9 +159,7 @@ describe('Endpoint Routing', function () {
 		});
 
 		it('should handle endpoint without leading slash', async function () {
-			const response = await fetch(
-				env.API_URL + '/test/no-leading-slash'
-			);
+			const response = await fetch(env.API_URL + '/test/no-leading-slash');
 			expect(response.status).toBe(200);
 		});
 
@@ -191,9 +186,7 @@ describe('Endpoint Routing', function () {
 			const body = (await response.json()) as { message: string };
 			expect(body.message).toBe('No path defined');
 
-			const openapiResponse = await fetch(
-				'http://localhost:4040/openapi.json'
-			);
+			const openapiResponse = await fetch('http://localhost:4040/openapi.json');
 			expect(openapiResponse.status).toBe(200);
 
 			const openapi = (await openapiResponse.json()) as OpenAPIObject;

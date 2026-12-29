@@ -11,6 +11,7 @@ new ErrorClass(message: string, options: ErrorOptions = {})
 ```
 
 Where `ErrorOptions` includes:
+
 - `headers?: Record<string, string>` - Custom HTTP headers
 - `details?: unknown` - Additional error details for logging/debugging
 
@@ -21,11 +22,7 @@ Where `ErrorOptions` includes:
 Most error classes only need a message:
 
 ```typescript
-import {
-    BadRequestError,
-    NotFoundError,
-    ConflictError
-} from 'api-machine';
+import { BadRequestError, NotFoundError, ConflictError } from 'api-machine';
 
 // 400 Bad Request
 throw new BadRequestError('Invalid input format');
@@ -42,14 +39,11 @@ throw new ConflictError('Email already exists');
 Add contextual information via the `details` option:
 
 ```typescript
-import {
-    NotFoundError,
-    UnprocessableEntityError
-} from 'api-machine';
+import { NotFoundError, UnprocessableEntityError } from 'api-machine';
 
 // Include the missing resource ID
 throw new NotFoundError('User not found', {
-	details: { userId: 123 }
+	details: { userId: 123 },
 });
 
 // Include validation errors
@@ -57,9 +51,9 @@ throw new UnprocessableEntityError('Validation failed', {
 	details: {
 		errors: [
 			{ field: 'email', message: 'Invalid email format' },
-			{ field: 'age', message: 'Must be 18 or older' }
-		]
-	}
+			{ field: 'age', message: 'Must be 18 or older' },
+		],
+	},
 });
 ```
 
@@ -73,9 +67,9 @@ import { BadRequestError } from 'api-machine';
 throw new BadRequestError('Request failed', {
 	headers: {
 		'X-Request-Id': requestId,
-		'X-API-Version': '2.0'
+		'X-API-Version': '2.0',
 	},
-	details: { reason: 'Invalid JSON' }
+	details: { reason: 'Invalid JSON' },
 });
 ```
 
@@ -93,24 +87,24 @@ throw new UnauthorizedError('Invalid token');
 
 // Custom realm (sets WWW-Authenticate header)
 throw new UnauthorizedError('Invalid token', {
-	realm: 'API Access'
+	realm: 'API Access',
 });
 // Headers: { 'WWW-Authenticate': 'Bearer realm="API Access"' }
 
 // Custom authentication scheme
 throw new UnauthorizedError('Invalid credentials', {
 	realm: 'Admin Portal',
-	scheme: 'Basic'
+	scheme: 'Basic',
 });
 // Headers: { 'WWW-Authenticate': 'Basic realm="Admin Portal"' }
 
 // With additional details
 throw new UnauthorizedError('Token expired', {
 	realm: 'API',
-	details: { 
+	details: {
 		expiredAt: '2024-01-01T00:00:00Z',
-		tokenId: 'abc123'
-	}
+		tokenId: 'abc123',
+	},
 });
 ```
 
@@ -124,14 +118,14 @@ throw new MethodNotAllowedError();
 
 // With allowed methods (sets Allow header)
 throw new MethodNotAllowedError('DELETE not supported', {
-	allowedMethods: ['GET', 'POST', 'PUT']
+	allowedMethods: ['GET', 'POST', 'PUT'],
 });
 // Headers: { 'Allow': 'GET, POST, PUT' }
 
 // With details
 throw new MethodNotAllowedError('Method not supported', {
 	allowedMethods: ['GET', 'POST'],
-	details: { attemptedMethod: 'DELETE', path: '/api/users/1' }
+	details: { attemptedMethod: 'DELETE', path: '/api/users/1' },
 });
 ```
 
@@ -147,7 +141,7 @@ throw new TooManyRequestsError();
 
 // With retry-after (sets Retry-After header)
 throw new TooManyRequestsError('Rate limit exceeded', {
-	retryAfter: 60  // seconds
+	retryAfter: 60, // seconds
 });
 // Headers: { 'Retry-After': '60' }
 
@@ -157,7 +151,7 @@ throw new TooManyRequestsError('Authentication temporarily unavailable', {
 	details: {
 		scope: 'credential',
 		retryAfterSeconds: 45,
-	}
+	},
 });
 ```
 
@@ -178,14 +172,14 @@ throw new UnsupportedMediaTypeError();
 
 // With accepted types (sets Accept header)
 throw new UnsupportedMediaTypeError('Invalid content type', {
-	acceptedTypes: ['application/json', 'application/xml']
+	acceptedTypes: ['application/json', 'application/xml'],
 });
 // Headers: { 'Accept': 'application/json, application/xml' }
 
 // With received content type
 throw new UnsupportedMediaTypeError('Unsupported media type', {
 	acceptedTypes: ['application/json'],
-	details: { receivedType: 'text/plain' }
+	details: { receivedType: 'text/plain' },
 });
 ```
 
@@ -199,14 +193,14 @@ throw new RangeNotSatisfiableError();
 
 // With content range (sets Content-Range header)
 throw new RangeNotSatisfiableError('Invalid range', {
-	contentRange: 'bytes */1000'
+	contentRange: 'bytes */1000',
 });
 // Headers: { 'Content-Range': 'bytes */1000' }
 
 // With range details
 throw new RangeNotSatisfiableError('Range not satisfiable', {
 	contentRange: 'bytes */5000',
-	details: { requestedRange: 'bytes=6000-7000' }
+	details: { requestedRange: 'bytes=6000-7000' },
 });
 ```
 
@@ -221,7 +215,7 @@ throw new ProxyAuthenticationRequiredError();
 
 // Custom realm
 throw new ProxyAuthenticationRequiredError('Proxy auth required', {
-	realm: 'Corporate Proxy'
+	realm: 'Corporate Proxy',
 });
 // Headers: { 'Proxy-Authenticate': 'Basic realm="Corporate Proxy"' }
 ```
@@ -237,7 +231,7 @@ throw new UpgradeRequiredError();
 
 // Custom protocol
 throw new UpgradeRequiredError('Please upgrade', {
-	upgradeProtocol: 'HTTP/2.0'
+	upgradeProtocol: 'HTTP/2.0',
 });
 // Headers: { 'Upgrade': 'HTTP/2.0' }
 ```
@@ -246,37 +240,37 @@ throw new UpgradeRequiredError('Please upgrade', {
 
 ### 4xx Client Errors
 
-| Class | Status | Default Message |
-|-------|--------|----------------|
-| `BadRequestError` | 400 | Bad Request |
-| `UnauthorizedError` | 401 | Unauthorized |
-| `PaymentRequiredError` | 402 | Payment Required |
-| `ForbiddenError` | 403 | Forbidden |
-| `NotFoundError` | 404 | Not Found |
-| `MethodNotAllowedError` | 405 | Method Not Allowed |
-| `NotAcceptableError` | 406 | Not Acceptable |
-| `ProxyAuthenticationRequiredError` | 407 | Proxy Authentication Required |
-| `RequestTimeoutError` | 408 | Request Timeout |
-| `ConflictError` | 409 | Conflict |
-| `GoneError` | 410 | Gone |
-| `LengthRequiredError` | 411 | Length Required |
-| `PreconditionFailedError` | 412 | Precondition Failed |
-| `PayloadTooLargeError` | 413 | Payload Too Large |
-| `URITooLongError` | 414 | URI Too Long |
-| `UnsupportedMediaTypeError` | 415 | Unsupported Media Type |
-| `RangeNotSatisfiableError` | 416 | Range Not Satisfiable |
-| `ExpectationFailedError` | 417 | Expectation Failed |
-| `ImATeapotError` | 418 | I'm a teapot |
-| `MisdirectedRequestError` | 421 | Misdirected Request |
-| `UnprocessableEntityError` | 422 | Unprocessable Entity |
-| `LockedError` | 423 | Locked |
-| `FailedDependencyError` | 424 | Failed Dependency |
-| `TooEarlyError` | 425 | Too Early |
-| `UpgradeRequiredError` | 426 | Upgrade Required |
-| `PreconditionRequiredError` | 428 | Precondition Required |
-| `TooManyRequestsError` | 429 | Too Many Requests |
-| `RequestHeaderFieldsTooLargeError` | 431 | Request Header Fields Too Large |
-| `UnavailableForLegalReasonsError` | 451 | Unavailable For Legal Reasons |
+| Class                              | Status | Default Message                 |
+| ---------------------------------- | ------ | ------------------------------- |
+| `BadRequestError`                  | 400    | Bad Request                     |
+| `UnauthorizedError`                | 401    | Unauthorized                    |
+| `PaymentRequiredError`             | 402    | Payment Required                |
+| `ForbiddenError`                   | 403    | Forbidden                       |
+| `NotFoundError`                    | 404    | Not Found                       |
+| `MethodNotAllowedError`            | 405    | Method Not Allowed              |
+| `NotAcceptableError`               | 406    | Not Acceptable                  |
+| `ProxyAuthenticationRequiredError` | 407    | Proxy Authentication Required   |
+| `RequestTimeoutError`              | 408    | Request Timeout                 |
+| `ConflictError`                    | 409    | Conflict                        |
+| `GoneError`                        | 410    | Gone                            |
+| `LengthRequiredError`              | 411    | Length Required                 |
+| `PreconditionFailedError`          | 412    | Precondition Failed             |
+| `PayloadTooLargeError`             | 413    | Payload Too Large               |
+| `URITooLongError`                  | 414    | URI Too Long                    |
+| `UnsupportedMediaTypeError`        | 415    | Unsupported Media Type          |
+| `RangeNotSatisfiableError`         | 416    | Range Not Satisfiable           |
+| `ExpectationFailedError`           | 417    | Expectation Failed              |
+| `ImATeapotError`                   | 418    | I'm a teapot                    |
+| `MisdirectedRequestError`          | 421    | Misdirected Request             |
+| `UnprocessableEntityError`         | 422    | Unprocessable Entity            |
+| `LockedError`                      | 423    | Locked                          |
+| `FailedDependencyError`            | 424    | Failed Dependency               |
+| `TooEarlyError`                    | 425    | Too Early                       |
+| `UpgradeRequiredError`             | 426    | Upgrade Required                |
+| `PreconditionRequiredError`        | 428    | Precondition Required           |
+| `TooManyRequestsError`             | 429    | Too Many Requests               |
+| `RequestHeaderFieldsTooLargeError` | 431    | Request Header Fields Too Large |
+| `UnavailableForLegalReasonsError`  | 451    | Unavailable For Legal Reasons   |
 
 ## In Endpoint Handlers
 
@@ -289,25 +283,25 @@ export class GetUserEndpoint extends GetEndpoint {
 
 	async handle(request: ApiRequest, response: ApiResponse) {
 		const userId = parseInt(request.params['id'], 10);
-		
+
 		// Check permissions
 		if (!request.user.canViewUser(userId)) {
 			throw new ForbiddenError('Access denied', {
-				details: { 
-					userId, 
-					requiredPermission: 'users:read' 
-				}
+				details: {
+					userId,
+					requiredPermission: 'users:read',
+				},
 			});
 		}
-		
+
 		// Find user
 		const user = await this.userRepo.findById(userId);
 		if (!user) {
 			throw new NotFoundError('User not found', {
-				details: { userId }
+				details: { userId },
 			});
 		}
-		
+
 		return user;
 	}
 }
@@ -362,17 +356,14 @@ export class MyCustomError extends HTTPError {
 	public readonly errorCode?: string;
 	public readonly retryable?: boolean;
 
-	constructor(
-		message: string,
-		options: MyCustomErrorOptions = {}
-	) {
+	constructor(message: string, options: MyCustomErrorOptions = {}) {
 		super(message, options);
 		this.errorCode = options.errorCode;
 		this.retryable = options.retryable ?? false;
 	}
 
 	public override getStatusCode(): number {
-		return 400;  // Your status code
+		return 400; // Your status code
 	}
 
 	// Override getResponseJson to include custom fields
@@ -390,7 +381,7 @@ export class MyCustomError extends HTTPError {
 throw new MyCustomError('Something went wrong', {
 	errorCode: 'CUSTOM_001',
 	retryable: true,
-	details: { /* ... */ }
+	details: {/* ... */},
 });
 ```
 
@@ -405,22 +396,24 @@ throw new MyCustomError('Something went wrong', {
 ```typescript
 // Good
 throw new NotFoundError('Resource not found', {
-	details: { resourceType: 'user', resourceId: id }
+	details: { resourceType: 'user', resourceId: id },
 });
 
 // Bad - exposes internal details
-throw new NotFoundError('User with email john@example.com not found in database users table');
+throw new NotFoundError(
+	'User with email john@example.com not found in database users table'
+);
 
 // Bad - exposes sensitive data
 throw new UnauthorizedError('Invalid token', {
-	details: { token: request.headers.authorization }  // Don't expose tokens!
+	details: { token: request.headers.authorization }, // Don't expose tokens!
 });
 
 // Override default headers
 throw new UnauthorizedError('Custom auth', {
-	realm: 'API',  // Would set 'Bearer realm="API"'
+	realm: 'API', // Would set 'Bearer realm="API"'
 	headers: {
-		'WWW-Authenticate': 'Custom scheme'  // This overrides the default
-	}
+		'WWW-Authenticate': 'Custom scheme', // This overrides the default
+	},
 });
 ```

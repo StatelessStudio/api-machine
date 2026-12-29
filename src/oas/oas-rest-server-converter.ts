@@ -9,7 +9,6 @@ import {
 import { RestServer } from '../server';
 import { BaseApiEndpoint, BaseApiRouter } from '../router';
 import { OasEndpointConverter } from './oas-endpoint-converter';
-// eslint-disable-next-line max-len
 import { OasEndpointComponentConverter } from './oas-endpoint-component-converter';
 
 export class OasRestServerConverter {
@@ -26,10 +25,7 @@ export class OasRestServerConverter {
 			if (!this.components.securitySchemes) {
 				this.components.securitySchemes = {};
 			}
-			Object.assign(
-				this.components.securitySchemes,
-				this.securitySchemes
-			);
+			Object.assign(this.components.securitySchemes, this.securitySchemes);
 		}
 
 		// Set global security if server has authentication
@@ -77,16 +73,12 @@ export class OasRestServerConverter {
 		if (effectiveAuth) {
 			const schemeName = effectiveAuth.schemeName;
 			if (!this.securitySchemes[schemeName]) {
-				this.securitySchemes[schemeName] =
-					effectiveAuth.getSecurityScheme();
+				this.securitySchemes[schemeName] = effectiveAuth.getSecurityScheme();
 			}
 		}
 
 		const endpointConverter = new OasEndpointConverter();
-		const pathItem = endpointConverter.getOpenApiPath(
-			endpoint,
-			effectiveAuth
-		);
+		const pathItem = endpointConverter.getOpenApiPath(endpoint, effectiveAuth);
 		const path = (endpoint.fullPath || '/').replace(
 			/:([a-zA-Z0-9_]+)/g,
 			'{$1}'
@@ -99,8 +91,7 @@ export class OasRestServerConverter {
 		Object.assign(this.paths[path], pathItem);
 
 		const endpointComponentConverter = new OasEndpointComponentConverter();
-		const endpointComponents =
-			endpointComponentConverter.getSchemas(endpoint);
+		const endpointComponents = endpointComponentConverter.getSchemas(endpoint);
 
 		if (!this.components.schemas) {
 			this.components.schemas = {};

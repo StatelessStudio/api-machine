@@ -78,8 +78,7 @@ export class MethodsRouter extends BaseApiRouter {
 							id,
 							name: request.body?.name || items[index].name,
 							description:
-								request.body?.description ||
-								items[index].description,
+								request.body?.description || items[index].description,
 						};
 						return items[index];
 					}

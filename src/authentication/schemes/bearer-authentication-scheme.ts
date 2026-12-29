@@ -3,9 +3,9 @@ import {
 	InlineAuthenticationScheme,
 } from '../authentication-scheme';
 import { SecuritySchemeObject } from 'auto-oas/oas/v3.1';
-import { UnauthorizedError } from '../../error';
+import { UnauthorizedError } from '@/error';
 import { BearerTokenValSan } from 'valsan/primitives';
-import { LogInterface } from '../../log';
+import { LogInterface } from '@/log';
 import { ApiRequest } from '../../router';
 import { AuthenticatedPrincipal } from '../authenticated-request';
 
@@ -13,8 +13,7 @@ export type CheckTokenFunction = (
 	token: string
 ) => Promise<boolean | AuthenticatedPrincipal>;
 
-export interface BearerAuthenticationSchemeOptions
-	extends AuthenticationSchemeOptions {
+export interface BearerAuthenticationSchemeOptions extends AuthenticationSchemeOptions {
 	/**
 	 * The name of the security scheme in OpenAPI
 	 * @default 'BearerAuth'
@@ -84,8 +83,7 @@ export class BearerAuthenticationScheme extends InlineAuthenticationScheme {
 
 	public override getCredentials(request: ApiRequest): unknown {
 		const authHeader =
-			request.headers['authorization'] ||
-			request.headers['Authorization'];
+			request.headers['authorization'] || request.headers['Authorization'];
 
 		if (!authHeader) {
 			const msg =
@@ -132,7 +130,6 @@ export class BearerAuthenticationScheme extends InlineAuthenticationScheme {
 
 		const tokenResult = await this.checkToken(validationResult.data);
 		if (!tokenResult) {
-			// eslint-disable-next-line max-len
 			const msg =
 				'Unauthorized access attempt from ' +
 				request.ip +

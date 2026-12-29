@@ -29,7 +29,7 @@ import {
 	TooManyRequestsError,
 	RequestHeaderFieldsTooLargeError,
 	UnavailableForLegalReasonsError,
-} from '../../../src/error';
+} from '@/error';
 
 describe('HTTPError Classes', () => {
 	describe('HTTPError base class', () => {
@@ -184,7 +184,7 @@ describe('HTTPError Classes', () => {
 		it('ImATeapotError should have correct status code', () => {
 			const error = new ImATeapotError();
 			expect(error.getStatusCode()).toBe(418);
-			expect(error.message).toBe('I\'m a teapot');
+			expect(error.message).toBe("I'm a teapot");
 		});
 
 		it('MisdirectedRequestError should have correct status code', () => {
@@ -233,9 +233,7 @@ describe('HTTPError Classes', () => {
 		});
 
 		it('PreconditionRequiredError should have correct status code', () => {
-			const error = new PreconditionRequiredError(
-				'Precondition required'
-			);
+			const error = new PreconditionRequiredError('Precondition required');
 			expect(error.getStatusCode()).toBe(428);
 		});
 
@@ -274,9 +272,7 @@ describe('HTTPError Classes', () => {
 			const error = new UnauthorizedError('Invalid token', {
 				realm: 'API',
 			});
-			expect(error.headers['WWW-Authenticate']).toBe(
-				'Bearer realm="API"'
-			);
+			expect(error.headers['WWW-Authenticate']).toBe('Bearer realm="API"');
 		});
 
 		it('should use custom scheme', () => {
@@ -284,9 +280,7 @@ describe('HTTPError Classes', () => {
 				realm: 'Admin',
 				scheme: 'Basic',
 			});
-			expect(error.headers['WWW-Authenticate']).toBe(
-				'Basic realm="Admin"'
-			);
+			expect(error.headers['WWW-Authenticate']).toBe('Basic realm="Admin"');
 		});
 
 		it('should support additional details', () => {
@@ -354,16 +348,11 @@ describe('HTTPError Classes', () => {
 		});
 
 		it('should include Accept header with accepted types', () => {
-			const error = new UnsupportedMediaTypeError(
-				'Invalid content type',
-				{
-					acceptedTypes: ['application/json', 'application/xml'],
-				}
-			);
+			const error = new UnsupportedMediaTypeError('Invalid content type', {
+				acceptedTypes: ['application/json', 'application/xml'],
+			});
 			expect(error.getStatusCode()).toBe(415);
-			expect(error.headers['Accept']).toBe(
-				'application/json, application/xml'
-			);
+			expect(error.headers['Accept']).toBe('application/json, application/xml');
 		});
 	});
 
@@ -387,9 +376,7 @@ describe('HTTPError Classes', () => {
 		it('should use default realm', () => {
 			const error = new ProxyAuthenticationRequiredError();
 			expect(error.getStatusCode()).toBe(407);
-			expect(error.headers['Proxy-Authenticate']).toBe(
-				'Basic realm="Proxy"'
-			);
+			expect(error.headers['Proxy-Authenticate']).toBe('Basic realm="Proxy"');
 		});
 
 		it('should use custom realm', () => {
@@ -511,3 +498,4 @@ describe('HTTPError Classes', () => {
 		});
 	});
 });
+import { describe, expect, it } from 'vitest';

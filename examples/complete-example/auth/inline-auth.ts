@@ -11,7 +11,7 @@ import {
 	BearerAuthenticationScheme,
 	ApiRequest,
 	ApiResponse,
-} from '../../../src/index';
+} from '@/index';
 
 /**
  * Bearer authentication for simple token-based APIs
@@ -44,7 +44,7 @@ export class BearerProtectedEndpoint extends BaseApiEndpoint {
 		resource: 'demo',
 	};
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		return {
 			message: 'You accessed a protected resource',
 			principal: request.principal,
@@ -62,7 +62,7 @@ export class BearerPublicEndpoint extends BaseApiEndpoint {
 	override authentication = null;
 	override authorization = null;
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(_request: ApiRequest, _response: ApiResponse) {
 		return {
 			message: 'Public data',
 			authType: 'Bearer Token',

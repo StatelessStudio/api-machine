@@ -1,4 +1,4 @@
-import { LogInterface } from '../../log';
+import { LogInterface } from '@/log';
 import { BearerAuthenticationScheme } from '../..';
 
 /**

@@ -159,40 +159,47 @@ curl -s -H "Cookie: sessionId=$SESSIONID" \
 ## Key Points
 
 ### Domain-Driven Organization
+
 - Endpoints organized by domain (users, express-features)
 - Each domain has its own router
 - Routers group related endpoints under a common path
 - Demonstrates scalable project structure
 
 ### HTTP Methods
+
 - **GET**: Default method for reading data
 - **POST**: Override `register()` method to create resources
 - **PUT**: Override `register()` method to update resources
 - **DELETE**: Override `register()` method to delete resources
 
 ### Route Parameters
+
 - Use Express-style route parameters like `:id` in endpoint paths
 - Paths are relative to their router (e.g., `/:id` under `/api/users` becomes `/api/users/:id`)
 - Access via `request.params.id`
 
 ### Error Handling & Validation
+
 - Validate input before processing
 - Return appropriate HTTP status codes (400, 404, etc.)
 - Use consistent error response format with `error`, `code`, and `timestamp`
 - Use `return response.status().json()` for error responses
 
 ### Custom Logging
+
 - The server uses `ts-tiny-log` with custom configuration
 - Logger is configured in `server.ts` with timestamps and log levels
 - Demonstrates how to integrate custom loggers that implement `LogInterface`
 
 ### Express Integration
+
 - Full access to Express request/response objects
 - Access headers via `request.headers`
 - Parse query parameters via `request.query`
 - Set response headers with `response.setHeader()`
 
 ### Server Configuration
+
 - Custom port configuration
 - Payload size limits (`maxPayloadSizeMB`)
 - Custom logger integration
@@ -221,6 +228,7 @@ complete-example/
 ## Learning Path
 
 After completing the quick-start example, this example demonstrates:
+
 1. How to organize endpoints using domain-driven design
 2. How to create and nest multiple routers
 3. How to implement full CRUD operations
@@ -237,6 +245,7 @@ After completing the quick-start example, this example demonstrates:
 This example demonstrates two authentication approaches:
 
 ### Bearer Token (Inline) Authentication
+
 - **When to use**: Stateless APIs, JWT validation, API key authentication
 - **How it works**: Token is validated on every request
 - **Credentials**: Bearer token in Authorization header
@@ -244,6 +253,7 @@ This example demonstrates two authentication approaches:
 - **Example**: `authentication.ts` - `BearerAuthRouter`
 
 ### OAuth2 Session-Based Authentication
+
 - **When to use**: Stateful flows, user login, multi-factor auth
 - **How it works**: Multi-step flow to obtain session, then session is validated
 - **Credentials**: Username/password exchanged for session

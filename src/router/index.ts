@@ -1,12 +1,12 @@
 export {
-	ApiEndpoint,
-	ApiRequest,
-	ApiResponse,
-	ApiNextFunction,
+	type ApiEndpoint,
+	type ApiRequest,
+	type ApiResponse,
+	type ApiNextFunction,
 	BaseApiEndpoint,
 } from './endpoint';
 
-export { ApiRouter, BaseApiRouter } from './router';
+export { type ApiRouter, BaseApiRouter } from './router';
 export {
 	AUTHENTICATION_KEY,
 	AUTHORIZATION_KEY,

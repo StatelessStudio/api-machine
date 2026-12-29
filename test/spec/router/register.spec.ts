@@ -1,4 +1,5 @@
-import { BaseApiEndpoint, EndpointMethod } from '../../../src/router/endpoint';
+import { describe, expect, it, vi } from 'vitest';
+import { BaseApiEndpoint, EndpointMethod } from '@/router/endpoint';
 import { Router as ExpressRouter } from 'express';
 
 describe('router register behavior', () => {
@@ -59,15 +60,13 @@ describe('router register behavior', () => {
 		const ep = new NoMiddlewareEndpoint();
 
 		// fake express router to capture calls
-		const fakeRouterObj = { get: jasmine.createSpy('get') };
+		const fakeRouterObj = { get: vi.fn() };
 		const fakeRouter = fakeRouterObj as unknown as ExpressRouter;
 
 		await ep.register(fakeRouter, '/parent');
 
-		const spy = (fakeRouter as unknown as { get: jasmine.Spy }).get;
-
-		expect(spy).toHaveBeenCalled();
-		const args = spy.calls.mostRecent().args as unknown[];
+		expect(fakeRouterObj.get).toHaveBeenCalled();
+		const args = fakeRouterObj.get.mock.lastCall!;
 		expect(args[0]).toBe('/nomw');
 		// second arg should be the handler function (bound)
 		expect(typeof args[1]).toBe('function');

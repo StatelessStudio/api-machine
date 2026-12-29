@@ -4,8 +4,8 @@ import {
 	EndpointMethod,
 	ApiRequest,
 	ApiResponse,
-} from '../../../src/router/endpoint';
-import { BaseApiRouter } from '../../../src/router/router';
+} from '@/router/endpoint';
+import { BaseApiRouter } from '@/router/router';
 import { RequestHandler } from 'express';
 
 export const callOrder: { [key: string]: string[] } = {};
@@ -50,7 +50,6 @@ export class MiddlewareEndpoint2 extends BaseApiEndpoint {
 	override method = EndpointMethod.GET;
 	override middleware = [endpointMiddleware];
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	async handle(_req: ApiRequest, _res: ApiResponse) {
 		pushCallOrder(_req, 'endpoint');
 		return { ok: true };
@@ -62,7 +61,6 @@ export class MiddlewareEndpoint3 extends BaseApiEndpoint {
 	override method = EndpointMethod.GET;
 	override middleware = [endpointMiddleware];
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	async handle(_req: ApiRequest, _res: ApiResponse) {
 		pushCallOrder(_req, 'endpoint');
 		return { ok: true };

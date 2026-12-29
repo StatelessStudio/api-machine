@@ -3,6 +3,8 @@
  * Shows server-level, router-level, and endpoint-level authentication
  */
 
+/* eslint-disable no-console */
+
 import {
 	RestServer,
 	BaseApiRouter,
@@ -71,7 +73,8 @@ class SuperAdminEndpoint extends BaseApiEndpoint {
 	override authentication = new BearerAuthenticationScheme({
 		checkToken: async (token: string) => {
 			return token === 'super-admin-token-789'
-				? { id: 'super-admin-user' } : false;
+				? { id: 'super-admin-user' }
+				: false;
 		},
 		schemeName: 'SuperAdminAuth',
 		bearerFormat: 'JWT',
@@ -94,8 +97,7 @@ class AdminRouter extends BaseApiRouter {
 	override authentication = new BearerAuthenticationScheme({
 		checkToken: async (token: string) => {
 			// Admin token validation
-			return token === 'admin-token-456'
-				? { id: 'admin-user' } : false;
+			return token === 'admin-token-456' ? { id: 'admin-user' } : false;
 		},
 		schemeName: 'AdminAuth',
 		bearerFormat: 'JWT',
@@ -129,8 +131,7 @@ class AuthenticatedServer extends RestServer {
 			authentication: new BearerAuthenticationScheme({
 				checkToken: async (token: string) => {
 					// In real app, validate against database/JWT
-					return token === 'valid-token-123'
-						? { id: 'user-123' } : false;
+					return token === 'valid-token-123' ? { id: 'user-123' } : false;
 				},
 				bearerFormat: 'JWT',
 				description: 'JWT Bearer token authentication',
@@ -153,6 +154,4 @@ async function main() {
 	);
 }
 
-if (require.main === module) {
-	main().catch(console.error);
-}
+main().catch(console.error);

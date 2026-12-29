@@ -1,5 +1,5 @@
-import { ApiRequest, ApiResponse, GetEndpoint } from '../../../src/index';
-import { NotFoundError } from '../../../src/error';
+import { ApiRequest, ApiResponse, GetEndpoint } from '@/index';
+import { NotFoundError } from '@/error';
 import { UsersRepository } from './users-repository';
 import { IntegerValidator, EmailValidator, ObjectValSan } from 'valsan';
 import { NameValSan } from './name-valsan';
@@ -13,7 +13,7 @@ import { NameValSan } from './name-valsan';
 export class GetUserEndpoint extends GetEndpoint {
 	override path = '/:id';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override responseExample = {
 		id: 1,
@@ -34,7 +34,7 @@ export class GetUserEndpoint extends GetEndpoint {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		const userId = parseInt(request.params['id'] as string, 10);
 		const user = this.usersRepo.getById(userId);
 

@@ -1,4 +1,4 @@
-import { ApiRequest, PutEndpoint, NotFoundError } from '../../../src/index';
+import { ApiRequest, PutEndpoint, NotFoundError } from '@/index';
 import { UsersRepository } from './users-repository';
 
 /**
@@ -9,7 +9,7 @@ import { UsersRepository } from './users-repository';
 export class UpdateUserEndpoint extends PutEndpoint {
 	override path = '/:id';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override inject(): void {
 		this.usersRepo = this.container.require(UsersRepository);

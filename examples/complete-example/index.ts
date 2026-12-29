@@ -47,7 +47,8 @@ const server = new MyServer({
 		async evaluate({ principal, action, resource }) {
 			return {
 				allowed:
-					(action === 'read' && resource === 'demo' &&
+					(action === 'read' &&
+						resource === 'demo' &&
 						principal.id === 'demo-user') ||
 					principal.id === 'admin-user',
 			};
@@ -70,9 +71,7 @@ server
 		log.info('');
 		log.info('Express Integration:');
 		log.info('  GET    http://localhost:3000/api/express/headers');
-		log.info(
-			'  GET    http://localhost:3000/api/express/search?q=test&page=1'
-		);
+		log.info('  GET    http://localhost:3000/api/express/search?q=test&page=1');
 		log.info('');
 		log.info('Bearer Token Authentication (inline, stateless):');
 		log.info(
@@ -93,15 +92,9 @@ server
 		log.info('  GET    http://localhost:3000/api/health');
 		log.info('');
 		log.info('Error Handling Examples:');
-		log.info(
-			'  GET    http://localhost:3000/api/users/0 (400 Bad Request)'
-		);
-		log.info(
-			'  GET    http://localhost:3000/api/users/999 (404 Not Found)'
-		);
-		log.info(
-			'  POST   http://localhost:3000/api/users (with invalid body)'
-		);
+		log.info('  GET    http://localhost:3000/api/users/0 (400 Bad Request)');
+		log.info('  GET    http://localhost:3000/api/users/999 (404 Not Found)');
+		log.info('  POST   http://localhost:3000/api/users (with invalid body)');
 	})
 	.catch((error) => {
 		log.error('Failed to start server:', error);

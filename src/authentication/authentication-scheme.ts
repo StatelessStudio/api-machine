@@ -18,8 +18,7 @@ import {
 import { AuthFlow } from './auth-flow';
 import { ApiRoute } from '../router/base';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface AuthenticationSchemeOptions {}
+export type AuthenticationSchemeOptions = object;
 
 /**
  * Abstract base class for authentication schemes

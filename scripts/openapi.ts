@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+
 import { env } from '../test/env';
 import { OpenApiTestServer } from '../test/spec/api/openapi-server';
 
@@ -10,7 +12,6 @@ export default async function example(): Promise<void> {
 		swaggerEnabled: true,
 	}).start();
 
-	// eslint-disable-next-line no-console
 	console.log(`Test server running at http://localhost:${env.API_PORT}`);
 
 	// Gracefully handle shutdown on SIGINT (Ctrl+C) or SIGTERM

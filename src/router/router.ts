@@ -4,7 +4,7 @@ import { BaseApiEndpoint, EndpointMethod } from './endpoint';
 
 export abstract class BaseApiRouter extends BaseApiRoute {
 	override routeType = 'router' as const;
-	protected router: ExpressRouter;
+	protected router!: ExpressRouter;
 
 	public registeredRoutes: BaseApiRoute[] = [];
 	protected abstract routes(): Promise<ApiRoute[]>;
@@ -65,9 +65,7 @@ export abstract class BaseApiRouter extends BaseApiRoute {
 					pathMethods.set(path, new Set());
 				}
 
-				pathMethods
-					.get(path)!
-					.add((instance as BaseApiEndpoint).method);
+				pathMethods.get(path)!.add((instance as BaseApiEndpoint).method);
 			}
 		}
 

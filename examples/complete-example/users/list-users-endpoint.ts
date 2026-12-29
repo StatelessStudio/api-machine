@@ -4,7 +4,7 @@ import {
 	ObjectValSan,
 	TrimSanitizer,
 } from 'valsan';
-import { ApiRequest, ApiResponse, GetEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, GetEndpoint } from '@/index';
 import { UsersRepository } from './users-repository';
 
 /**
@@ -16,7 +16,7 @@ import { UsersRepository } from './users-repository';
 export class ListUsersEndpoint extends GetEndpoint {
 	override path = '/';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override params = new ObjectValSan({
 		schema: {
@@ -35,7 +35,7 @@ export class ListUsersEndpoint extends GetEndpoint {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(_request: ApiRequest, _response: ApiResponse) {
 		return this.usersRepo.getAll();
 	}
 }

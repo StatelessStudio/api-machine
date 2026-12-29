@@ -1,12 +1,9 @@
-import 'jasmine';
-import { RestServer } from '../../../src/server';
-import { BaseApiRouter } from '../../../src/router/router';
-import {
-	ApiRequest,
-	BaseApiEndpoint,
-} from '../../../src/router/endpoint';
-import { BearerAuthenticationScheme } from '../../../src/authentication';
-import { ErrorResponse } from '../../../src/error';
+import { describe, expect, it } from 'vitest';
+import { RestServer } from '@/server';
+import { BaseApiRouter } from '@/router/router';
+import { ApiRequest, BaseApiEndpoint } from '@/router/endpoint';
+import { BearerAuthenticationScheme } from '@/authentication';
+import { ErrorResponse } from '@/error';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyServer = any;
 
@@ -38,8 +35,7 @@ describe('Authentication Integration Tests', () => {
 					port: 0,
 					requireAuthentication: true,
 					authentication: new BearerAuthenticationScheme({
-						checkToken: async (token: string) =>
-							token === 'server-token',
+						checkToken: async (token: string) => token === 'server-token',
 						schemeName: 'ServerAuth',
 					}),
 				});
@@ -89,7 +85,7 @@ describe('Authentication Integration Tests', () => {
 				});
 
 				expect(response.status).toBe(401);
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 				const data = (await response.json()) as ErrorResponse;
 				expect(data.error).toBe('UnauthorizedError');
 				expect(data.message).toBe('Bearer token check failed');
@@ -123,7 +119,7 @@ describe('Authentication Integration Tests', () => {
 			}
 
 			const server = new MisconfiguredServer();
-			await expectAsync(server.start()).toBeRejectedWithError(
+			await expect(server.start()).rejects.toThrow(
 				/Authentication is required but missing for \/open/
 			);
 		});
@@ -217,20 +213,15 @@ describe('Authentication Integration Tests', () => {
 
 			try {
 				// Without router token should fail
-				const noAuthResponse = await fetch(
-					`${baseUrl}/secure/protected`
-				);
+				const noAuthResponse = await fetch(`${baseUrl}/secure/protected`);
 				expect(noAuthResponse.status).toBe(401);
 
 				// With router token should succeed
-				const authResponse = await fetch(
-					`${baseUrl}/secure/protected`,
-					{
-						headers: {
-							Authorization: 'Bearer router-token',
-						},
-					}
-				);
+				const authResponse = await fetch(`${baseUrl}/secure/protected`, {
+					headers: {
+						Authorization: 'Bearer router-token',
+					},
+				});
 				expect(authResponse.status).toBe(200);
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const data = (await authResponse.json()) as any;
@@ -337,20 +328,14 @@ describe('Authentication Integration Tests', () => {
 
 			try {
 				// Regular endpoint uses router auth
-				const wrongTokenResponse = await fetch(
-					`${baseUrl}/api/regular`,
-					{
-						headers: { Authorization: 'Bearer admin-token' },
-					}
-				);
+				const wrongTokenResponse = await fetch(`${baseUrl}/api/regular`, {
+					headers: { Authorization: 'Bearer admin-token' },
+				});
 				expect(wrongTokenResponse.status).toBe(401);
 
-				const userTokenResponse = await fetch(
-					`${baseUrl}/api/regular`,
-					{
-						headers: { Authorization: 'Bearer user-token' },
-					}
-				);
+				const userTokenResponse = await fetch(`${baseUrl}/api/regular`, {
+					headers: { Authorization: 'Bearer user-token' },
+				});
 				expect(userTokenResponse.status).toBe(200);
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const data = (await userTokenResponse.json()) as any;
@@ -485,9 +470,7 @@ describe('Authentication Integration Tests', () => {
 	describe('Authorization Middleware Integration', () => {
 		const authorizationCalls: string[] = [];
 		const authorizer = {
-			async evaluate(context: {
-				principal: { id: string };
-			}) {
+			async evaluate(context: { principal: { id: string } }) {
 				authorizationCalls.push(context.principal.id);
 				return { allowed: context.principal.id === 'allowed' };
 			},
@@ -540,49 +523,44 @@ describe('Authentication Integration Tests', () => {
 			}
 		}
 
-		it(
-			'authenticates before authorization and allows public routes',
-			async () => {
-				authorizationCalls.length = 0;
-				const server = new AuthorizationServer();
-				await server.start();
+		it('authenticates before authorization and allows public routes', async () => {
+			authorizationCalls.length = 0;
+			const server = new AuthorizationServer();
+			await server.start();
 
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				const listener = (server as AnyServer).listener as any;
-				const port = listener.address().port;
-				const baseUrl = `http://localhost:${port}/api`;
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			const listener = (server as AnyServer).listener as any;
+			const port = listener.address().port;
+			const baseUrl = `http://localhost:${port}/api`;
 
-				try {
-					const unauthenticated = await fetch(
-						`${baseUrl}/protected`
-					);
-					expect(unauthenticated.status).toBe(401);
-					expect(authorizationCalls).toEqual([]);
+			try {
+				const unauthenticated = await fetch(`${baseUrl}/protected`);
+				expect(unauthenticated.status).toBe(401);
+				expect(authorizationCalls).toEqual([]);
 
-					const denied = await fetch(`${baseUrl}/protected`, {
-						headers: { Authorization: 'Bearer denied-token' },
-					});
-					expect(denied.status).toBe(403);
-					expect(authorizationCalls).toEqual(['denied']);
+				const denied = await fetch(`${baseUrl}/protected`, {
+					headers: { Authorization: 'Bearer denied-token' },
+				});
+				expect(denied.status).toBe(403);
+				expect(authorizationCalls).toEqual(['denied']);
 
-					const allowed = await fetch(`${baseUrl}/protected`, {
-						headers: { Authorization: 'Bearer allowed-token' },
-					});
-					expect(allowed.status).toBe(200);
-					expect(await allowed.json()).toEqual({
-						principalId: 'allowed',
-					});
+				const allowed = await fetch(`${baseUrl}/protected`, {
+					headers: { Authorization: 'Bearer allowed-token' },
+				});
+				expect(allowed.status).toBe(200);
+				expect(await allowed.json()).toEqual({
+					principalId: 'allowed',
+				});
 
-					const publicResponse = await fetch(`${baseUrl}/public`);
-					expect(publicResponse.status).toBe(200);
-					expect(await publicResponse.json()).toEqual({
-						public: true,
-					});
-				}
-				finally {
-					await server.stop();
-				}
+				const publicResponse = await fetch(`${baseUrl}/public`);
+				expect(publicResponse.status).toBe(200);
+				expect(await publicResponse.json()).toEqual({
+					public: true,
+				});
 			}
-		);
+			finally {
+				await server.stop();
+			}
+		});
 	});
 });

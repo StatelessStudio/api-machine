@@ -1,10 +1,10 @@
-import 'jasmine';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	AuthenticationScheme,
 	BearerAuthenticationScheme,
 	InlineAuthenticationScheme,
 	throwIfAuthenticationBlocked,
-} from '../../../src/authentication';
+} from '@/authentication';
 import {
 	ApiNextFunction,
 	ApiRequest,
@@ -12,10 +12,7 @@ import {
 	AuthenticatedRequest,
 } from '../../../src';
 import { RequestHandler } from 'express';
-import {
-	TooManyRequestsError,
-	UnauthorizedError,
-} from '../../../src/error';
+import { TooManyRequestsError, UnauthorizedError } from '@/error';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyResponse = any;
@@ -71,16 +68,14 @@ describe('AuthenticationScheme (Base Class)', () => {
 					allowed: false,
 					retryAfterSeconds: 45,
 				});
-				fail('Expected a TooManyRequestsError');
+				throw new Error('Expected a TooManyRequestsError');
 			}
 			catch (caught) {
 				expect(caught).toBeInstanceOf(TooManyRequestsError);
 				error = caught as TooManyRequestsError;
 			}
 
-			expect(error?.message).toBe(
-				'Authentication temporarily unavailable'
-			);
+			expect(error?.message).toBe('Authentication temporarily unavailable');
 			expect(error?.headers['Retry-After']).toBe('45');
 		});
 
@@ -157,9 +152,7 @@ describe('AuthenticationScheme (Base Class)', () => {
 
 			const req = { authenticated: false } as AuthenticatedRequest;
 			const res = {} as AnyResponse;
-			const next = jasmine
-				.createSpy('next')
-				.and.returnValue(Promise.resolve());
+			const next = vi.fn().mockResolvedValue(undefined);
 
 			await middleware(req, res, next);
 
@@ -175,11 +168,11 @@ describe('AuthenticationScheme (Base Class)', () => {
 
 			const req = { authenticated: false } as AuthenticatedRequest;
 			const res = {} as AnyResponse;
-			const next = jasmine.createSpy('next');
+			const next = vi.fn();
 
 			try {
 				await middleware(req, res, next);
-				fail('Should have thrown error');
+				throw new Error('Should have thrown error');
 			}
 			catch (error) {
 				expect(error).toBeInstanceOf(UnauthorizedError);
@@ -194,9 +187,7 @@ describe('AuthenticationScheme (Base Class)', () => {
 
 			const req = { authenticated: false } as AuthenticatedRequest;
 			const res = {} as AnyResponse;
-			const next = jasmine
-				.createSpy('next')
-				.and.returnValue(Promise.resolve());
+			const next = vi.fn().mockResolvedValue(undefined);
 
 			await middleware(req, res, next);
 

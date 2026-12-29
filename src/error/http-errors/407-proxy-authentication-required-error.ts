@@ -1,8 +1,7 @@
 import { HTTPError } from './http-error';
 import { HttpErrorOptions } from '../error-options';
 
-export interface ProxyAuthenticationRequiredErrorOptions
-	extends HttpErrorOptions {
+export interface ProxyAuthenticationRequiredErrorOptions extends HttpErrorOptions {
 	realm?: string;
 }
 

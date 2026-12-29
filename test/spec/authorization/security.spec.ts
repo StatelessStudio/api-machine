@@ -1,4 +1,5 @@
-import 'jasmine';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { Router as ExpressRouter } from 'express';
 import {
 	ApiRequest,
@@ -12,16 +13,14 @@ import {
 	ApiAuthorizationService,
 	AuthorizationContext,
 	AuthorizationResult,
-} from '../../../src/authorization/authorization';
-import {
-	AuthenticatedPrincipal,
-} from '../../../src/authentication/authenticated-request';
-import { LogInterface } from '../../../src/log';
+} from '@/authorization/authorization';
+import { AuthenticatedPrincipal } from '@/authentication/authenticated-request';
+import { LogInterface } from '@/log';
 
 describe('Authorization enforcement', () => {
 	let handled: number;
-	let logger: jasmine.SpyObj<LogInterface>;
-	let evaluate: jasmine.Spy;
+	let logger: { [K in keyof LogInterface]: Mock<LogInterface[K]> };
+	let evaluate: Mock<ApiAuthorizationService['evaluate']>;
 
 	class ProtectedEndpoint extends BaseApiEndpoint {
 		override path = '/protected';
@@ -62,9 +61,7 @@ describe('Authorization enforcement', () => {
 				log: logger,
 				authentication: new BearerAuthenticationScheme({
 					checkToken: async (token) =>
-						['admin', 'user'].includes(token)
-							? { id: token }
-							: false,
+						['admin', 'user'].includes(token) ? { id: token } : false,
 				}),
 				authorizer: { evaluate },
 			});
@@ -83,21 +80,19 @@ describe('Authorization enforcement', () => {
 
 	beforeEach(async () => {
 		handled = 0;
-		logger = jasmine.createSpyObj<LogInterface>('logger', [
-			'fatal',
-			'error',
-			'warn',
-			'info',
-			'debug',
-		]);
-		evaluate = jasmine
-			.createSpy('evaluate')
-			.and.callFake(
-				async ({ principal }: { principal: { id: string } }) => ({
-					allowed: principal.id === 'admin',
-					reason: 'Required permission is missing',
-				})
-			);
+		logger = {
+			fatal: vi.fn(),
+			error: vi.fn(),
+			warn: vi.fn(),
+			info: vi.fn(),
+			debug: vi.fn(),
+		};
+		evaluate = vi.fn<ApiAuthorizationService['evaluate']>(
+			async ({ principal }) => ({
+				allowed: principal.id === 'admin',
+				reason: 'Required permission is missing',
+			})
+		);
 		server = new TestServer();
 		await server.start();
 	});
@@ -122,9 +117,9 @@ describe('Authorization enforcement', () => {
 			}
 		}
 
-		await expectAsync(
+		await expect(
 			new MisconfiguredEndpoint().register(ExpressRouter(), '')
-		).toBeRejectedWithError(
+		).rejects.toThrow(
 			'Authorization is configured but no authorizer is available'
 		);
 	});
@@ -138,15 +133,14 @@ describe('Authorization enforcement', () => {
 		expect(handled).toBe(0);
 		expect(logger.warn).toHaveBeenCalledWith(
 			'authorization.missing-principal',
-			jasmine.any(Object)
+			expect.any(Object)
 		);
 	});
 
 	it('denies privilege escalation before handler execution', async () => {
-		const response = await fetch(
-			`${server.url}/protected?principalId=admin`,
-			{ headers: { Authorization: 'Bearer user' } }
-		);
+		const response = await fetch(`${server.url}/protected?principalId=admin`, {
+			headers: { Authorization: 'Bearer user' },
+		});
 		expect(response.status).toBe(403);
 		expect(evaluate).toHaveBeenCalledWith({
 			principal: { id: 'user' },
@@ -156,7 +150,7 @@ describe('Authorization enforcement', () => {
 		expect(handled).toBe(0);
 		expect(logger.warn).toHaveBeenCalledWith(
 			'authorization.denied',
-			jasmine.objectContaining({ principalId: 'user' })
+			expect.objectContaining({ principalId: 'user' })
 		);
 	});
 
@@ -172,7 +166,7 @@ describe('Authorization enforcement', () => {
 		expect(handled).toBe(1);
 		expect(logger.info).toHaveBeenCalledWith(
 			'authorization.allowed',
-			jasmine.objectContaining({
+			expect.objectContaining({
 				principalId: 'admin',
 				action: 'manage',
 				resource: 'users',
@@ -185,7 +179,7 @@ describe('Authorization enforcement', () => {
 
 	it('preserves typed errors without running the handler', async () => {
 		const error = new ForbiddenError('Policy denied this caller');
-		evaluate.and.rejectWith(error);
+		evaluate.mockRejectedValue(error);
 		const response = await fetch(`${server.url}/protected`, {
 			headers: { Authorization: 'Bearer admin' },
 		});
@@ -193,12 +187,12 @@ describe('Authorization enforcement', () => {
 		expect(handled).toBe(0);
 		expect(logger.error).toHaveBeenCalledWith(
 			'authorization.error',
-			jasmine.objectContaining({ error })
+			expect.objectContaining({ error })
 		);
 	});
 
 	it('fails closed when the policy backend fails', async () => {
-		evaluate.and.rejectWith(new Error('Backend unavailable'));
+		evaluate.mockRejectedValue(new Error('Backend unavailable'));
 		const response = await fetch(`${server.url}/protected`, {
 			headers: { Authorization: 'Bearer admin' },
 		});
@@ -217,9 +211,7 @@ describe('Authorization enforcement', () => {
 class MockAuthorizationService implements ApiAuthorizationService {
 	deniedContexts: AuthorizationContext[] = [];
 
-	async evaluate(
-		context: AuthorizationContext
-	): Promise<AuthorizationResult> {
+	async evaluate(context: AuthorizationContext): Promise<AuthorizationResult> {
 		if (this.deniedContexts.some((c) => this._contextMatches(c, context))) {
 			return { allowed: false, reason: 'Access denied by policy' };
 		}

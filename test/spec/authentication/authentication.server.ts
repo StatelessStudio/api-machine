@@ -1,8 +1,8 @@
-import { BearerAuthenticationScheme } from '../../../src/authentication';
-import { BaseApiEndpoint, BaseApiRouter } from '../../../src/router';
-import { LogInterface } from '../../../src/log';
+import { BearerAuthenticationScheme } from '@/authentication';
+import { BaseApiEndpoint, BaseApiRouter } from '@/router';
+import { LogInterface } from '@/log';
 
-const testLog: LogInterface = {
+export const testLog: LogInterface = {
 	...console,
 	// eslint-disable-next-line no-console
 	fatal: console.error,

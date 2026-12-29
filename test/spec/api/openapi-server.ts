@@ -7,7 +7,7 @@ import {
 	PatchEndpoint,
 	PutEndpoint,
 	GetEndpoint,
-} from '../../../src/router';
+} from '@/router';
 
 import {
 	ArrayValSan,
@@ -197,7 +197,6 @@ class UpdateUserEndpoint extends PatchEndpoint {
 		}
 
 		const filteredBody = Object.fromEntries(
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			Object.entries(request.body).filter(([_, v]) => v !== undefined)
 		);
 
@@ -405,7 +404,7 @@ class OpenApiRouter extends BaseApiRouter {
 export class OpenApiTestServer extends RestServer {
 	override name = 'Self-Documenting OpenAPI Test Server';
 	override version = '1.0.0';
-	override description = 'Demo of api-machine\'s self-documenting feature';
+	override description = "Demo of api-machine's self-documenting feature";
 
 	override router = OpenApiRouter;
 }

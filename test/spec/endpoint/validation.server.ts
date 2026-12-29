@@ -1,9 +1,4 @@
-import {
-	ApiRequest,
-	BaseApiRouter,
-	GetEndpoint,
-	PostEndpoint,
-} from '../../../src/router';
+import { ApiRequest, BaseApiRouter, GetEndpoint, PostEndpoint } from '@/router';
 import {
 	EmailValidator,
 	LengthValidator,
@@ -16,9 +11,9 @@ import {
 	UppercaseSanitizer,
 	EnumValidator,
 } from 'valsan';
-// eslint-disable-next-line max-len
+
 import { NameValSan } from '../../../examples/complete-example/users/name-valsan';
-import { ApiResponseData } from '../../../src/router/endpoint';
+import { ApiResponseData } from '@/router/endpoint';
 
 class ListQueryValSan extends ObjectValSan {
 	override async run(input: Record<string, unknown> | null | undefined) {
@@ -81,9 +76,7 @@ export class ValidationRouter extends BaseApiRouter {
 					},
 				});
 
-				override async handle(
-					request: ApiRequest
-				): Promise<ApiResponseData> {
+				override async handle(request: ApiRequest): Promise<ApiResponseData> {
 					return {
 						received:
 							request.headers['x-custom-header'] ||
@@ -103,9 +96,7 @@ export class ValidationRouter extends BaseApiRouter {
 					},
 				});
 
-				override async handle(
-					request: ApiRequest
-				): Promise<ApiResponseData> {
+				override async handle(request: ApiRequest): Promise<ApiResponseData> {
 					return { received: request.query['search'] };
 				}
 			},
@@ -121,9 +112,7 @@ export class ValidationRouter extends BaseApiRouter {
 					},
 				});
 
-				override async handle(
-					request: ApiRequest
-				): Promise<ApiResponseData> {
+				override async handle(request: ApiRequest): Promise<ApiResponseData> {
 					return { received: request.params['itemId'] };
 				}
 			},
@@ -137,9 +126,7 @@ export class ValidationRouter extends BaseApiRouter {
 					},
 				});
 
-				override async handle(
-					request: ApiRequest
-				): Promise<ApiResponseData> {
+				override async handle(request: ApiRequest): Promise<ApiResponseData> {
 					return {
 						name: request.body.name,
 						email: request.body.email,
@@ -200,10 +187,8 @@ export class ValidationRouter extends BaseApiRouter {
 				override query = new ObjectValSan({
 					schema: {
 						name: new ComposedValSan(
-							[
-								new TrimSanitizer(),
-								new LengthValidator({ minLength: 3 }),
-							],
+							// eslint-disable-next-line max-len
+							[new TrimSanitizer(), new LengthValidator({ minLength: 3 })],
 							{ isOptional: true }
 						),
 						email: new ComposedValSan(
@@ -213,9 +198,7 @@ export class ValidationRouter extends BaseApiRouter {
 					},
 				});
 
-				override async handle(
-					request: ApiRequest
-				): Promise<ApiResponseData> {
+				override async handle(request: ApiRequest): Promise<ApiResponseData> {
 					return {
 						request: request.query,
 					};

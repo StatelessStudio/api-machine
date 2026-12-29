@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, PostEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, PostEndpoint } from '@/index';
 import { UsersRepository } from './users-repository';
 import { ObjectValSan, EmailValidator, IntegerValidator } from 'valsan';
 import { NameValSan } from './name-valsan';
@@ -11,7 +11,7 @@ import { NameValSan } from './name-valsan';
 export class CreateUserEndpoint extends PostEndpoint {
 	override path = '/';
 
-	protected usersRepo: UsersRepository;
+	protected usersRepo!: UsersRepository;
 
 	override bodyExample = {
 		name: 'John Doe',
@@ -44,7 +44,7 @@ export class CreateUserEndpoint extends PostEndpoint {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		const { name, email } = request.body;
 
 		// Create and add to repository

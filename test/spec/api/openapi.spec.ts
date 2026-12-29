@@ -1,4 +1,4 @@
-import 'jasmine';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { server } from './openapi-server';
 import { OpenAPIObject } from 'auto-oas/oas/v3.1';
 import { env } from '../../env';
@@ -21,7 +21,7 @@ describe('OpenAPI Spec', () => {
 		expect(body.openapi).toBe('3.1.0');
 		expect(body.paths).toBeDefined();
 		expect(body.components).toBeDefined();
-		expect(Array.isArray(body.tags)).toBeTrue();
+		expect(Array.isArray(body.tags)).toBe(true);
 	});
 
 	it('should include user endpoint in OpenAPI paths', async () => {

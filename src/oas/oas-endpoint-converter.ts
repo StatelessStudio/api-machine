@@ -48,10 +48,7 @@ export class OasEndpointConverter {
 				content: {
 					'application/json': {
 						schema: {
-							$ref:
-								'#/components/schemas/' +
-								endpoint.getName() +
-								'Body',
+							$ref: `#/components/schemas/${endpoint.getName()}Body`,
 						},
 					},
 				},
@@ -71,10 +68,7 @@ export class OasEndpointConverter {
 				content: {
 					'application/json': {
 						schema: {
-							$ref:
-								'#/components/schemas/' +
-								endpoint.getName() +
-								'Response',
+							$ref: `#/components/schemas/${endpoint.getName()}Response`,
 						},
 					},
 				},
@@ -107,8 +101,7 @@ export class OasEndpointConverter {
 				summary: endpoint.getName(),
 				description: endpoint.description,
 				tags: [endpoint.getTag()],
-				parameters:
-					this.parameters.length > 0 ? this.parameters : undefined,
+				parameters: this.parameters.length > 0 ? this.parameters : undefined,
 				requestBody,
 				responses,
 				security,

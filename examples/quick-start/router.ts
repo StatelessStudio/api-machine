@@ -1,4 +1,4 @@
-import { BaseApiRouter, HealthCheckEndpoint } from '../../src/index';
+import { BaseApiRouter, HealthCheckEndpoint } from '@/index';
 import { HelloEndpoint } from './endpoints/hello-endpoint';
 import { UsersEndpoint } from './endpoints/users-endpoint';
 

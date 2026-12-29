@@ -1,5 +1,5 @@
-import 'jasmine';
-import { server } from '../test-server';
+import { afterAll, beforeAll } from 'vitest';
+import { server } from './test-server';
 
 beforeAll(async () => {
 	await server.start();

@@ -6,10 +6,7 @@ import { HttpErrorOptions } from '../error-options';
  * The expectation given in the Expect request header could not be met
  */
 export class ExpectationFailedError extends HTTPError {
-	constructor(
-		message = 'Expectation Failed',
-		options: HttpErrorOptions = {}
-	) {
+	constructor(message = 'Expectation Failed', options: HttpErrorOptions = {}) {
 		super(message, options);
 	}
 

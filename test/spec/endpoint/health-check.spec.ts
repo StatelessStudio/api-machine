@@ -1,4 +1,4 @@
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { env } from '../../env';
 
 describe('HealthCheckEndpoint', function () {
@@ -63,21 +63,23 @@ describe('HealthCheckEndpoint', function () {
 
 		it('should default environment to development', async function () {
 			const originalEnv = process.env['NODE_ENV'];
-			delete process.env['NODE_ENV'];
+			try {
+				delete process.env['NODE_ENV'];
 
-			const response = await fetch(`${baseUrl}/health`);
-			const data = (await response.json()) as {
-				status: string;
-				timestamp: string;
-				uptime: number;
-				environment: string;
-			};
+				const response = await fetch(`${baseUrl}/health`);
+				const data = (await response.json()) as {
+					status: string;
+					timestamp: string;
+					uptime: number;
+					environment: string;
+				};
 
-			expect(data.environment).toBe('development');
-
-			// Restore original value
-			if (originalEnv !== undefined) {
-				process.env['NODE_ENV'] = originalEnv;
+				expect(data.environment).toBe('development');
+			}
+			finally {
+				if (originalEnv !== undefined) {
+					process.env['NODE_ENV'] = originalEnv;
+				}
 			}
 		});
 	});
