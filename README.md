@@ -239,8 +239,8 @@ class CreateUserEndpoint extends PostEndpoint {
 
 	override body = new ObjectValSan({
 		schema: {
-			name: new NameValSan(),
-			email: new EmailValidator(),
+			name: new NameValSan({ example: 'John NewUser' }),
+			email: new EmailValidator({ example: 'john-newuser@example.com' }),
 		},
 	});
 
