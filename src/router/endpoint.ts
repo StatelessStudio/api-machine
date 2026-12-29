@@ -5,7 +5,7 @@ import {
 } from 'express';
 import { Buffer } from 'buffer';
 
-import { ObjectSanitizer } from 'valsan/object-sanitizer';
+import { ObjectSanitizer } from 'valsan';
 
 import { BaseApiRoute } from './base';
 import { validateRequest } from './validation-middleware';

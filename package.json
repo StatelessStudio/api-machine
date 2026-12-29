@@ -24,12 +24,12 @@
 	},
 	"dependencies": {
 		"@types/express": "^5.0.5",
-		"auto-oas": "^2.0.0",
+		"auto-oas": "^3.0.0",
 		"cors": "^2.8.5",
 		"express": "^5.1.0",
 		"hidi": "^3.0.0",
 		"swagger-ui-express": "^5.0.1",
-		"valsan": "^3.0.0"
+		"valsan": "^4.1.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -58,7 +58,7 @@
 	},
 	"peerDependencies": {
 		"hidi": "^3.0.0",
-		"valsan": "^3.0.0"
+		"valsan": "^4.1.0"
 	},
 	"repository": {
 		"url": "https://github.com/StatelessStudio/api-machine"
