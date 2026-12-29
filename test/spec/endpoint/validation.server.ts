@@ -192,6 +192,7 @@ export class ValidationRouter extends BaseApiRouter {
 				override query = new ObjectValSan({
 					schema: {
 						name: new ComposedValSan(
+							// eslint-disable-next-line max-len
 							[new TrimSanitizer(), new LengthValidator({ minLength: 3 })],
 							{ isOptional: true }
 						),

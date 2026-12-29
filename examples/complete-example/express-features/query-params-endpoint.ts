@@ -9,7 +9,7 @@ import { ApiRequest, ApiResponse, GetEndpoint } from '../../../src/index';
 export class QueryParamsEndpoint extends GetEndpoint {
 	override path = '/search';
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		// Access query parameters
 		const queryParams = request.query;
 		const page = request.query['page'] || 1;

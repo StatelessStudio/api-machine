@@ -28,9 +28,9 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -62,9 +62,9 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -85,9 +85,9 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 	it('does not include response schema when no response ' + 'defined', () => {
 		class TestEndpoint extends GetEndpoint {
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -124,9 +124,9 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -159,9 +159,9 @@ describe('OasEndpointComponentConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}

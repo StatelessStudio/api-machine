@@ -197,7 +197,6 @@ class UpdateUserEndpoint extends PatchEndpoint {
 		}
 
 		const filteredBody = Object.fromEntries(
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			Object.entries(request.body).filter(([_, v]) => v !== undefined)
 		);
 

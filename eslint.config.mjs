@@ -28,7 +28,10 @@ const eslintConfig = [
 			...js.configs.recommended.rules,
 			...tsPlugin.configs.recommended.rules,
 			'@typescript-eslint/no-floating-promises': ['error'],
-			'@typescript-eslint/no-unused-vars': ['warn'],
+			'@typescript-eslint/no-unused-vars': [
+				'warn',
+				{ argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+			],
 			'brace-style': ['error', 'stroustrup'],
 			curly: ['error', 'all'],
 			eqeqeq: ['error', 'always'],

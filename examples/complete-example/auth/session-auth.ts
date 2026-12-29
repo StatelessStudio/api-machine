@@ -59,7 +59,7 @@ class OAuth2Scheme extends SessionAuthenticationScheme {
 			override method = EndpointMethod.POST;
 			override description = 'Generate authentication challenge';
 
-			async handle(request: ApiRequest, response: ApiResponse) {
+			async handle(_request: ApiRequest, _response: ApiResponse) {
 				const challenge =
 					Math.random().toString(36).substring(2, 15) +
 					Math.random().toString(36).substring(2, 15);
@@ -76,7 +76,7 @@ class OAuth2Scheme extends SessionAuthenticationScheme {
 			override method = EndpointMethod.POST;
 			override description = 'Authorize with username and password';
 
-			async handle(request: ApiRequest, response: ApiResponse) {
+			async handle(request: ApiRequest, _response: ApiResponse) {
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const { username, password, challenge } = request.body as any;
 
@@ -196,7 +196,7 @@ export class SessionProtectedEndpoint extends BaseApiEndpoint {
 	override description = 'Protected resource requiring session';
 	override authentication = oauth2Scheme;
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		return {
 			message: 'You accessed a session-protected resource',
 			principal: request.principal,

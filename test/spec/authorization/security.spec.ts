@@ -14,7 +14,7 @@ import {
 	AuthorizationContext,
 	AuthorizationResult,
 } from '../../../src/authorization/authorization';
-import { AuthenticatedPrincipal } from '../../../src/authentication/authenticated-request';
+import { AuthenticatedPrincipal } from '@/authentication/authenticated-request';
 import { LogInterface } from '../../../src/log';
 
 describe('Authorization enforcement', () => {

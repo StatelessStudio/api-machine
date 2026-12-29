@@ -255,7 +255,7 @@ describe('BearerAuthenticationScheme', () => {
 			try {
 				await middleware(req, res, next);
 			}
-			catch (error) {
+			catch (_error) {
 				// Expected error
 			}
 

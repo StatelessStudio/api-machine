@@ -35,7 +35,7 @@ export class ListUsersEndpoint extends GetEndpoint {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(_request: ApiRequest, _response: ApiResponse) {
 		return this.usersRepo.getAll();
 	}
 }

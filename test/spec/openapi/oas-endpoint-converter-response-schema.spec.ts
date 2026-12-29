@@ -31,9 +31,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 				};
 
 				async handle(
-					request: ApiRequest,
-					response: ApiResponse,
-					next: ApiNextFunction
+					_request: ApiRequest,
+					_response: ApiResponse,
+					_next: ApiNextFunction
 				) {
 					return {};
 				}
@@ -57,9 +57,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 	it('uses generic description when no response ' + 'sanitizer defined', () => {
 		class TestEndpoint extends GetEndpoint {
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -88,9 +88,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -123,9 +123,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -152,9 +152,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 				};
 
 				async handle(
-					request: ApiRequest,
-					response: ApiResponse,
-					next: ApiNextFunction
+					_request: ApiRequest,
+					_response: ApiResponse,
+					_next: ApiNextFunction
 				) {
 					return {};
 				}
@@ -184,9 +184,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}
@@ -216,9 +216,9 @@ describe('OasEndpointConverter - Response Schemas', () => {
 			};
 
 			async handle(
-				request: ApiRequest,
-				response: ApiResponse,
-				next: ApiNextFunction
+				_request: ApiRequest,
+				_response: ApiResponse,
+				_next: ApiNextFunction
 			) {
 				return {};
 			}

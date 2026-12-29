@@ -34,7 +34,7 @@ export class GetUserEndpoint extends GetEndpoint {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		const userId = parseInt(request.params['id'] as string, 10);
 		const user = this.usersRepo.getById(userId);
 

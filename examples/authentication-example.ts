@@ -3,6 +3,8 @@
  * Shows server-level, router-level, and endpoint-level authentication
  */
 
+/* eslint-disable no-console */
+
 import {
 	RestServer,
 	BaseApiRouter,

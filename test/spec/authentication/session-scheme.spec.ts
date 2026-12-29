@@ -350,6 +350,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
@@ -707,6 +708,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
@@ -777,6 +779,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
@@ -822,6 +825,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
@@ -868,6 +872,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
@@ -931,6 +936,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}
@@ -961,6 +967,7 @@ describe('SessionAuthenticationScheme', () => {
 
 				public constructor(options: { sessionDriver?: SessionDriver } = {}) {
 					super({
+						// eslint-disable-next-line max-len
 						sessionDriver: options.sessionDriver || new InMemorySessionDriver(),
 					});
 				}

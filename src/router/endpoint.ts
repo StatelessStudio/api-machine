@@ -145,6 +145,8 @@ export abstract class BaseApiEndpoint extends BaseApiRoute {
 							...authorization,
 							reason: result.reason,
 						});
+
+						// eslint-disable-next-line max-len
 						throw new ForbiddenError(result.reason || 'Authorization denied');
 					}
 

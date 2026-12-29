@@ -44,7 +44,7 @@ export class CreateUserEndpoint extends PostEndpoint {
 		this.usersRepo = this.container.require(UsersRepository);
 	}
 
-	async handle(request: ApiRequest, response: ApiResponse) {
+	async handle(request: ApiRequest, _response: ApiResponse) {
 		const { name, email } = request.body;
 
 		// Create and add to repository
