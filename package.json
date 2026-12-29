@@ -29,7 +29,7 @@
 		"express": "^5.1.0",
 		"hidi": "^3.0.0",
 		"swagger-ui-express": "^5.0.1",
-		"valsan": "^4.1.0"
+		"valsan": "^4.2.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -58,7 +58,7 @@
 	},
 	"peerDependencies": {
 		"hidi": "^3.0.0",
-		"valsan": "^4.1.0"
+		"valsan": "^4.2.0"
 	},
 	"repository": {
 		"url": "https://github.com/StatelessStudio/api-machine"

@@ -13,15 +13,16 @@ export class CreateUserEndpoint extends PostEndpoint {
 
 	protected usersRepo!: UsersRepository;
 
-	override bodyExample = {
-		name: 'John Doe',
-		email: 'john@example.com',
-	};
+	// bodyExample will override valsan examples (see `body` override below)
+	// override bodyExample = {
+	// 	name: 'John Doe',
+	// 	email: 'john@example.com',
+	// };
 
 	override body = new ObjectValSan({
 		schema: {
-			name: new NameValSan(),
-			email: new EmailValidator(),
+			name: new NameValSan({ example: 'John Creation' }),
+			email: new EmailValidator({ example: 'create-user@example.com' }),
 		},
 	});
 

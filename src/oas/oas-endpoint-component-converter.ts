@@ -42,17 +42,35 @@ export class OasEndpointComponentConverter {
 	}: {
 		name: string;
 		sanitizer: ObjectSanitizer | ObjectValSan | ArrayValSan;
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		example?: any;
+		example?: unknown;
 	}) {
 		const schema = buildObjectSchema(sanitizer);
 
 		if (schema) {
-			if (example) {
+			example = this.getValsanExample(example, sanitizer);
+
+			if (example !== undefined) {
 				schema.example = example;
 			}
 
 			this.schemas[name] = schema;
 		}
+	}
+
+	protected getValsanExample(
+		example: unknown | undefined,
+		valsan: ObjectSanitizer | ObjectValSan | ArrayValSan
+	): unknown | undefined {
+		if (example !== undefined) {
+			return example;
+		}
+		else if ('getExample' in valsan) {
+			return valsan.getExample();
+		}
+		else if ('example' in valsan) {
+			return valsan.example;
+		}
+
+		return undefined;
 	}
 }
