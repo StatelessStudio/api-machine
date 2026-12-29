@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OasEndpointConverter } from '../../src/oas/oas-endpoint-converter';
+import { OasEndpointConverter } from '@/oas/oas-endpoint-converter';
 
 describe('OasEndpointConverter', () => {
 	it('uses fallback description when error message missing', () => {

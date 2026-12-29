@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { OasEndpointConverter, OasRestServerConverter } from '../../src/oas';
+import { OasEndpointConverter, OasRestServerConverter } from '@/oas';
 // eslint-disable-next-line max-len
-import { BearerAuthenticationScheme } from '../../src/authentication/schemes/bearer-authentication-scheme';
-import { BaseApiEndpoint } from '../../src/router/endpoint';
+import { BearerAuthenticationScheme } from '@/authentication/schemes/bearer-authentication-scheme';
+import { BaseApiEndpoint } from '@/router/endpoint';
 
 describe('OAS Authentication Integration', () => {
 	describe('OasEndpointConverter with authentication', () => {

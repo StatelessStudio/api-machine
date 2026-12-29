@@ -1,4 +1,4 @@
-import { BaseApiRouter } from '../../../src/index';
+import { BaseApiRouter } from '@/index';
 import { HeadersEndpoint } from './headers-endpoint';
 import { QueryParamsEndpoint } from './query-params-endpoint';
 

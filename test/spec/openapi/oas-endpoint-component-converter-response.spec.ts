@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-// eslint-disable-next-line max-len
-import { OasEndpointComponentConverter } from '../../../src/oas/oas-endpoint-component-converter';
+
+import { OasEndpointComponentConverter } from '@/oas/oas-endpoint-component-converter';
 import { IntegerValidator, EmailValidator, ObjectValSan } from 'valsan';
-import { GetEndpoint } from '../../../src/router/endpoints/get-endpoint';
-import { PostEndpoint } from '../../../src/router/endpoints/post-endpoint';
-import { ApiRequest, ApiResponse, ApiNextFunction } from '../../../src/router';
+import { GetEndpoint } from '@/router/endpoints/get-endpoint';
+import { PostEndpoint } from '@/router/endpoints/post-endpoint';
+import { ApiRequest, ApiResponse, ApiNextFunction } from '@/router';
 
 describe('OasEndpointComponentConverter - Response Schemas', () => {
 	let converter: OasEndpointComponentConverter;

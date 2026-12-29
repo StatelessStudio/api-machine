@@ -29,7 +29,7 @@ import {
 	TooManyRequestsError,
 	RequestHeaderFieldsTooLargeError,
 	UnavailableForLegalReasonsError,
-} from '../../../src/error';
+} from '@/error';
 
 describe('HTTPError Classes', () => {
 	describe('HTTPError base class', () => {

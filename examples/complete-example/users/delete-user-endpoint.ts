@@ -3,7 +3,7 @@ import {
 	ApiResponse,
 	DeleteEndpoint,
 	NotFoundError,
-} from '../../../src/index';
+} from '@/index';
 import { UsersRepository } from './users-repository';
 
 /**

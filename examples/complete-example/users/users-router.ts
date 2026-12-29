@@ -1,4 +1,4 @@
-import { BaseApiRouter } from '../../../src/index';
+import { BaseApiRouter } from '@/index';
 import { ListUsersEndpoint } from './list-users-endpoint';
 import { GetUserEndpoint } from './get-user-endpoint';
 import { CreateUserEndpoint } from './create-user-endpoint';

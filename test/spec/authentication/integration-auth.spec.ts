@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RestServer } from '../../../src/server';
-import { BaseApiRouter } from '../../../src/router/router';
-import { ApiRequest, BaseApiEndpoint } from '../../../src/router/endpoint';
-import { BearerAuthenticationScheme } from '../../../src/authentication';
-import { ErrorResponse } from '../../../src/error';
+import { RestServer } from '@/server';
+import { BaseApiRouter } from '@/router/router';
+import { ApiRequest, BaseApiEndpoint } from '@/router/endpoint';
+import { BearerAuthenticationScheme } from '@/authentication';
+import { ErrorResponse } from '@/error';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyServer = any;
 

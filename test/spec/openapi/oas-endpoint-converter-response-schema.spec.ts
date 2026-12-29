@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { OasEndpointConverter } from '../../../src/oas/oas-endpoint-converter';
+import { OasEndpointConverter } from '@/oas/oas-endpoint-converter';
 import { IntegerValidator, EmailValidator, ObjectValSan } from 'valsan';
-import { GetEndpoint } from '../../../src/router/endpoints/get-endpoint';
-import { PostEndpoint } from '../../../src/router/endpoints/post-endpoint';
-import { ApiRequest, ApiResponse, ApiNextFunction } from '../../../src/router';
+import { GetEndpoint } from '@/router/endpoints/get-endpoint';
+import { PostEndpoint } from '@/router/endpoints/post-endpoint';
+import { ApiRequest, ApiResponse, ApiNextFunction } from '@/router';
 import { ResponseObject } from 'auto-oas';
 
 describe('OasEndpointConverter - Response Schemas', () => {

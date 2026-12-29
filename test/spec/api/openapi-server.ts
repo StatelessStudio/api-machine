@@ -7,7 +7,7 @@ import {
 	PatchEndpoint,
 	PutEndpoint,
 	GetEndpoint,
-} from '../../../src/router';
+} from '@/router';
 
 import {
 	ArrayValSan,

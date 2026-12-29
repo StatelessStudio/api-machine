@@ -1,4 +1,4 @@
-import { RestServer } from '../../src/index';
+import { RestServer } from '@/index';
 import { MyRouter } from './router';
 
 /**

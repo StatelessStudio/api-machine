@@ -1,4 +1,4 @@
-import { ApiRequest, PutEndpoint, NotFoundError } from '../../../src/index';
+import { ApiRequest, PutEndpoint, NotFoundError } from '@/index';
 import { UsersRepository } from './users-repository';
 
 /**

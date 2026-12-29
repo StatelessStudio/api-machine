@@ -4,7 +4,7 @@ import {
 	BearerAuthenticationScheme,
 	InlineAuthenticationScheme,
 	throwIfAuthenticationBlocked,
-} from '../../../src/authentication';
+} from '@/authentication';
 import {
 	ApiNextFunction,
 	ApiRequest,
@@ -12,7 +12,7 @@ import {
 	AuthenticatedRequest,
 } from '../../../src';
 import { RequestHandler } from 'express';
-import { TooManyRequestsError, UnauthorizedError } from '../../../src/error';
+import { TooManyRequestsError, UnauthorizedError } from '@/error';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyResponse = any;

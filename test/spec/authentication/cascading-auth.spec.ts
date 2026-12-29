@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Router as ExpressRouter } from 'express';
-import { BaseApiEndpoint } from '../../../src/router/endpoint';
-import { BaseApiRouter } from '../../../src/router/router';
+import { BaseApiEndpoint } from '@/router/endpoint';
+import { BaseApiRouter } from '@/router/router';
 import {
 	AUTHENTICATION_KEY,
 	AUTHORIZATION_KEY,
 	AUTHORIZATION_REQUIREMENT_KEY,
-} from '../../../src/router';
-import { BearerAuthenticationScheme } from '../../../src/authentication';
+} from '@/router';
+import { BearerAuthenticationScheme } from '@/authentication';
 import { DependencyContainer } from 'hidi';
 
 describe('Authentication Cascading', () => {

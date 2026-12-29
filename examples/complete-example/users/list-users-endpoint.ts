@@ -4,7 +4,7 @@ import {
 	ObjectValSan,
 	TrimSanitizer,
 } from 'valsan';
-import { ApiRequest, ApiResponse, GetEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, GetEndpoint } from '@/index';
 import { UsersRepository } from './users-repository';
 
 /**

@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, GetEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, GetEndpoint } from '@/index';
 
 /**
  * Complete Example - Query Parameters Endpoint

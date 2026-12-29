@@ -3,7 +3,7 @@ import { MockConsole } from '../../mock-console';
 
 import { env } from '../../env';
 import { TestServer } from '../../test-server';
-import { ErrorResponse } from '../../../src/error';
+import { ErrorResponse } from '@/error';
 import { defaultRestServerOptions } from '../../../src';
 
 describe('API Server', function () {

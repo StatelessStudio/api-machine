@@ -1,4 +1,4 @@
-import { BaseApiRouter, HealthCheckEndpoint } from '../../src/index';
+import { BaseApiRouter, HealthCheckEndpoint } from '@/index';
 import { UsersRouter } from './users/users-router';
 import { ExpressFeaturesRouter } from './express-features/express-features-router';
 import { BearerAuthRouter } from './auth/inline-auth';

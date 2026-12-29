@@ -1,5 +1,5 @@
 import { expect, vi } from 'vitest';
-import type { LogInterface } from '../src/log';
+import type { LogInterface } from '@/log';
 
 export class MockConsole {
 	private readonly stdout: unknown[][];

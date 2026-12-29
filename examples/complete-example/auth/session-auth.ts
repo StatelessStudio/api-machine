@@ -14,8 +14,8 @@ import {
 	ApiRequest,
 	ApiResponse,
 	UnauthorizedError,
-} from '../../../src/index';
-import { EndpointMethod } from '../../../src/router/endpoint';
+} from '@/index';
+import { EndpointMethod } from '@/router/endpoint';
 import { SecuritySchemeObject } from 'auto-oas/oas/v3.1';
 
 // Simple in-memory storage for demonstration

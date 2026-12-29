@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BaseApiEndpoint, EndpointMethod } from '../../../src/router/endpoint';
+import { BaseApiEndpoint, EndpointMethod } from '@/router/endpoint';
 import { Router as ExpressRouter } from 'express';
 
 describe('router register behavior', () => {

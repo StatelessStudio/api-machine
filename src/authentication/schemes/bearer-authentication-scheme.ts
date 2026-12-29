@@ -3,9 +3,9 @@ import {
 	InlineAuthenticationScheme,
 } from '../authentication-scheme';
 import { SecuritySchemeObject } from 'auto-oas/oas/v3.1';
-import { UnauthorizedError } from '../../error';
+import { UnauthorizedError } from '@/error';
 import { BearerTokenValSan } from 'valsan/primitives';
-import { LogInterface } from '../../log';
+import { LogInterface } from '@/log';
 import { ApiRequest } from '../../router';
 import { AuthenticatedPrincipal } from '../authenticated-request';
 

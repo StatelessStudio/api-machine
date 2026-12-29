@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, PostEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, PostEndpoint } from '@/index';
 import { UsersRepository } from './users-repository';
 import { ObjectValSan, EmailValidator, IntegerValidator } from 'valsan';
 import { NameValSan } from './name-valsan';

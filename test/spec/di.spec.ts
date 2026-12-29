@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { RestServer } from '../../src/server/server';
-import { BaseApiRouter } from '../../src/router/router';
-import { BaseApiEndpoint } from '../../src/router/endpoint';
-import { ApiRoute } from '../../src/router/base';
+import { RestServer } from '@/server/server';
+import { BaseApiRouter } from '@/router/router';
+import { BaseApiEndpoint } from '@/router/endpoint';
+import { ApiRoute } from '@/router/base';
 
 describe('Dependency injection', () => {
 	// eslint-disable-next-line max-len

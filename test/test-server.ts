@@ -1,7 +1,7 @@
 import { once } from 'node:events';
 import { RestServer } from '../src';
-import { BaseApiEndpoint, BaseApiRouter } from '../src/router';
-import { UnauthorizedError } from '../src/error';
+import { BaseApiEndpoint, BaseApiRouter } from '@/router';
+import { UnauthorizedError } from '@/error';
 import { env } from './env';
 import { MethodsRouter } from './spec/endpoint/endpoint-methods.server';
 import { RoutingRouter } from './spec/endpoint/endpoint-routing.server';

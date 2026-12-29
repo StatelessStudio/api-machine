@@ -11,7 +11,7 @@ import {
 	BearerAuthenticationScheme,
 	ApiRequest,
 	ApiResponse,
-} from '../../../src/index';
+} from '@/index';
 
 /**
  * Bearer authentication for simple token-based APIs

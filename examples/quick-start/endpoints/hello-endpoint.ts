@@ -1,4 +1,4 @@
-import { ApiRequest, ApiResponse, BaseApiEndpoint } from '../../../src/index';
+import { ApiRequest, ApiResponse, BaseApiEndpoint } from '@/index';
 
 /**
  * Quick Start Example - Hello Endpoint

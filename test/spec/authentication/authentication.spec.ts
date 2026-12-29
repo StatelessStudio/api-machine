@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MockConsole } from '../../mock-console';
 
 import { env } from '../../env';
-import { ErrorResponse } from '../../../src/error';
+import { ErrorResponse } from '@/error';
 import { testLog } from './authentication.server';
 
 describe('Authentication Middleware', function () {

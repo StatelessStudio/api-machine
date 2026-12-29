@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { BaseApiRouter, RestServer } from '../../../src';
-import type { ApiAuthorizationService } from '../../../src/authorization';
+import type { ApiAuthorizationService } from '@/authorization';
 import { BearerAuthRouter } from '../../../examples/complete-example/auth/inline-auth';
 import {
 	oauth2Scheme,

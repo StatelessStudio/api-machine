@@ -4,8 +4,8 @@ import {
 	EndpointMethod,
 	ApiRequest,
 	ApiResponse,
-} from '../../../src/router/endpoint';
-import { BaseApiRouter } from '../../../src/router/router';
+} from '@/router/endpoint';
+import { BaseApiRouter } from '@/router/router';
 import { RequestHandler } from 'express';
 
 export const callOrder: { [key: string]: string[] } = {};

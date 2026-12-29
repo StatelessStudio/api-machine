@@ -1,6 +1,6 @@
-import { BearerAuthenticationScheme } from '../../../src/authentication';
-import { BaseApiEndpoint, BaseApiRouter } from '../../../src/router';
-import { LogInterface } from '../../../src/log';
+import { BearerAuthenticationScheme } from '@/authentication';
+import { BaseApiEndpoint, BaseApiRouter } from '@/router';
+import { LogInterface } from '@/log';
 
 export const testLog: LogInterface = {
 	...console,

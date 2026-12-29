@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { RestServer } from '../../../src';
-import { BaseApiRouter, BaseApiEndpoint } from '../../../src/router';
+import { BaseApiRouter, BaseApiEndpoint } from '@/router';
 
 describe('Security Headers Configuration', function () {
 	class TestRouter extends BaseApiRouter {

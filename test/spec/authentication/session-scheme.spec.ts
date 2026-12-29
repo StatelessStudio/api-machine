@@ -1,13 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-	SessionAuthenticationScheme,
-	AuthFlow,
-} from '../../../src/authentication';
-import { BaseApiRouter, BaseApiEndpoint } from '../../../src/router';
-import { InMemorySessionDriver } from '../../../src/session';
-import { SessionDriver } from '../../../src/session';
-import { Session } from '../../../src/session/session';
-import { UnauthorizedError } from '../../../src/error';
+import { SessionAuthenticationScheme, AuthFlow } from '@/authentication';
+import { BaseApiRouter, BaseApiEndpoint } from '@/router';
+import { InMemorySessionDriver } from '@/session';
+import { SessionDriver } from '@/session';
+import { Session } from '@/session/session';
+import { UnauthorizedError } from '@/error';
 import { SecuritySchemeObject } from 'auto-oas/oas/v3.1';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

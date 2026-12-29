@@ -1,9 +1,4 @@
-import {
-	ApiRequest,
-	BaseApiRouter,
-	GetEndpoint,
-	PostEndpoint,
-} from '../../../src/router';
+import { ApiRequest, BaseApiRouter, GetEndpoint, PostEndpoint } from '@/router';
 import {
 	EmailValidator,
 	LengthValidator,
@@ -18,7 +13,7 @@ import {
 } from 'valsan';
 
 import { NameValSan } from '../../../examples/complete-example/users/name-valsan';
-import { ApiResponseData } from '../../../src/router/endpoint';
+import { ApiResponseData } from '@/router/endpoint';
 
 class ListQueryValSan extends ObjectValSan {
 	override async run(input: Record<string, unknown> | null | undefined) {

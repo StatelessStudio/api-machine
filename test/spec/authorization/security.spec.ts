@@ -13,9 +13,9 @@ import {
 	ApiAuthorizationService,
 	AuthorizationContext,
 	AuthorizationResult,
-} from '../../../src/authorization/authorization';
+} from '@/authorization/authorization';
 import { AuthenticatedPrincipal } from '@/authentication/authenticated-request';
-import { LogInterface } from '../../../src/log';
+import { LogInterface } from '@/log';
 
 describe('Authorization enforcement', () => {
 	let handled: number;

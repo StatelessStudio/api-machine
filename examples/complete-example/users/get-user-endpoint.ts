@@ -1,5 +1,5 @@
-import { ApiRequest, ApiResponse, GetEndpoint } from '../../../src/index';
-import { NotFoundError } from '../../../src/error';
+import { ApiRequest, ApiResponse, GetEndpoint } from '@/index';
+import { NotFoundError } from '@/error';
 import { UsersRepository } from './users-repository';
 import { IntegerValidator, EmailValidator, ObjectValSan } from 'valsan';
 import { NameValSan } from './name-valsan';

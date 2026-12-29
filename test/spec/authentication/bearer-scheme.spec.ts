@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line max-len
-import { BearerAuthenticationScheme } from '../../../src/authentication/schemes/bearer-authentication-scheme';
-import { UnauthorizedError } from '../../../src/error';
-import { AuthenticatedRequest } from '../../../src/authentication';
+import { BearerAuthenticationScheme } from '@/authentication/schemes/bearer-authentication-scheme';
+import { UnauthorizedError } from '@/error';
+import { AuthenticatedRequest } from '@/authentication';
 import { ApiRequest } from '../../../src';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyResponse = any;
